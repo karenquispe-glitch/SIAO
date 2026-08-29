@@ -1,0 +1,8 @@
+{
+  "name": "SIAO – Sistema Inteligente de Asistencia Operativa | ESAM Santa Cruz",
+  "description": "Centro de supervisión institucional ESAM Santa Cruz con indicadores KPI, análisis de admisiones, seguimiento académico, financiero, documental, tareas, algoritmo de deserción, alertas estratégicas y asistente de IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

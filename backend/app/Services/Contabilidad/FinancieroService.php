@@ -1,0 +1,3 @@
+<?php
+namespace App\Services\Contabilidad; use Illuminate\Support\Facades\DB;
+class FinancieroService{public function casos(){return DB::table('siao.casos_financieros as c')->join('externo.inscripciones as i','i.id_inscripcion','=','c.id_inscripcion_externa')->join('externo.estudiantes as e','e.id_estudiante','=','i.id_estudiante')->join('externo.programas as p','p.id_programa','=','i.id_programa')->leftJoin('externo.pagos_resumen as pr','pr.id_inscripcion','=','i.id_inscripcion')->select('c.*',DB::raw("e.nombres||' '||e.apellidos as estudiante"),'p.nombre as programa','pr.saldo','pr.estado as estado_pago')->orderByRaw("CASE c.prioridad WHEN 'CRITICA' THEN 1 WHEN 'ALTA' THEN 2 WHEN 'MEDIA' THEN 3 ELSE 4 END")->get();}}

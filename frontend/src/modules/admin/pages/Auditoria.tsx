@@ -1,0 +1,6 @@
+import {useEffect,useState} from 'react';
+import {PageHeader} from '../../../shared/components/PageHeader';
+import {ErrorMessage} from '../../../shared/components/ErrorMessage';
+import {getAuditoria,type AuditoriaRow} from '../services/admin.service';
+import '../admin.css';
+export default function Auditoria(){const [rows,setRows]=useState<AuditoriaRow[]>([]),[error,setError]=useState('');useEffect(()=>{getAuditoria().then(setRows).catch(e=>setError(e.message))},[]);return <><PageHeader title="Auditoría" subtitle="Historial de acciones administrativas y operativas registradas por SIAO."/>{error&&<ErrorMessage message={error}/>}<div className="table-wrap"><table className="table"><thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Módulo</th><th>Entidad</th></tr></thead><tbody>{rows.map(r=><tr key={r.id_auditoria}><td>{new Date(r.creada_en).toLocaleString()}</td><td>{r.usuario||r.id_usuario_externo||'Sistema'}</td><td>{r.rol||'—'}</td><td><span className="admin-code">{r.accion}</span></td><td>{r.modulo||'—'}</td><td>{r.entidad?`${r.entidad}${r.entidad_id?' #'+r.entidad_id:''}`:'—'}</td></tr>)}</tbody></table>{!rows.length&&<div className="empty">Todavía no hay acciones registradas en auditoría.</div>}</div></>}

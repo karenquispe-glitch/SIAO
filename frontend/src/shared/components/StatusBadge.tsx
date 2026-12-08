@@ -1,0 +1,1 @@
+export function StatusBadge({value}:{value:string}){const v=value.toLowerCase();const c=v.includes('valid')||v.includes('complet')||v.includes('enviado')?'green':v.includes('observ')||v.includes('venc')||v.includes('critic')?'red':v.includes('pend')||v.includes('incomplet')||v.includes('parcial')?'orange':'blue';return <span className={`badge ${c}`}>{value}</span>}

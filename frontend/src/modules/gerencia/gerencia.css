@@ -1,0 +1,512 @@
+/* =========================================================
+   SIAO - GERENCIA
+   Estilos encapsulados del módulo completo
+   ========================================================= */
+
+/* ---------- KPI / INICIO EJECUTIVO ---------- */
+.gerencia-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.gerencia-kpi {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--primary);
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 5px 16px rgba(11, 46, 89, 0.04);
+  cursor: default;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.gerencia-kpi span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.gerencia-kpi strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.gerencia-kpi:disabled {
+  opacity: 1;
+  color: inherit;
+}
+
+.gerencia-kpi-clickable {
+  cursor: pointer;
+}
+
+.gerencia-kpi-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--secondary);
+  box-shadow: 0 10px 25px rgba(11, 46, 89, 0.10);
+}
+
+.gerencia-kpi-clickable:focus-visible {
+  outline: 3px solid rgba(23, 74, 126, .18);
+  outline-offset: 2px;
+}
+
+.kpi-detail-link {
+  display: block;
+  margin-top: 9px;
+  color: var(--secondary) !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- LAYOUT ---------- */
+.gerencia-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr);
+  gap: 16px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.gerencia-list {
+  display: grid;
+  gap: 9px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-size: 18px;
+}
+
+/* ---------- ATENCIÓN Y ÁREAS ---------- */
+.attention-item,
+.area-item {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 13px;
+  background: #fff;
+}
+
+.attention-item {
+  border-left: 4px solid var(--accent);
+}
+
+.attention-item h4 {
+  margin: 7px 0 5px;
+  color: var(--primary);
+}
+
+.attention-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.area-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.area-item strong {
+  color: var(--primary);
+}
+
+.area-item small {
+  color: var(--muted);
+}
+
+/* ---------- SEVERIDADES ---------- */
+.severity {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+.severity.BAJA,
+.severity.NORMAL,
+.severity.RESUELTA,
+.severity.COMPLETA,
+.severity.VALIDADO,
+.severity.ENVIADO {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.severity.MEDIA,
+.severity.ATENCION,
+.severity.MEDIO,
+.severity.PENDIENTE,
+.severity.EN_REVISION {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.severity.ALTA,
+.severity.REVISAR,
+.severity.ALTO,
+.severity.OBSERVADO,
+.severity.OBSERVADA {
+  background: #FFEDD5;
+  color: #9A3412;
+}
+
+.severity.CRITICA,
+.severity.VENCIDO {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+/* =========================================================
+   INDICADORES
+   ========================================================= */
+
+.gerencia-filter {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gerencia-filter input,
+.gerencia-filter select {
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+}
+
+.mini-bars {
+  display: grid;
+  gap: 12px;
+}
+
+.mini-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.4fr) minmax(180px, 3fr) 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.mini-row > span {
+  color: #334155;
+  font-size: 14px;
+}
+
+.mini-row > strong {
+  color: var(--primary);
+  text-align: right;
+}
+
+.mini-bar {
+  height: 11px;
+  background: #E5E7EB;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mini-bar span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  background: var(--secondary);
+  border-radius: 999px;
+}
+
+.gerencia-layout .table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gerencia-layout .table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.gerencia-layout .table tr:last-child td {
+  border-bottom: 0;
+}
+
+.gerencia-layout .table td:last-child {
+  text-align: right;
+}
+
+/* =========================================================
+   CUELLOS DE BOTELLA
+   ========================================================= */
+
+.bottleneck-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bottleneck-card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 17px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(11, 46, 89, 0.04);
+}
+
+.bottleneck-card h4 {
+  margin: 10px 0 8px;
+  color: var(--primary);
+  font-size: 17px;
+}
+
+.bottleneck-card .metric {
+  margin: 3px 0 8px;
+  color: var(--primary);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.bottleneck-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bottleneck-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.bottleneck-card li + li {
+  margin-top: 5px;
+}
+
+/* =========================================================
+   ALERTAS ESTRATÉGICAS
+   ========================================================= */
+
+.strategic-table {
+  width: 100%;
+}
+
+.strategic-table th {
+  white-space: nowrap;
+}
+
+.strategic-table td {
+  vertical-align: top;
+}
+
+.strategic-table td strong {
+  color: var(--primary);
+}
+
+.strategic-table td small {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* =========================================================
+   RIESGOS
+   ========================================================= */
+
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.risk-card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 17px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(11, 46, 89, 0.04);
+}
+
+.risk-card h4 {
+  margin: 10px 0 6px;
+  color: var(--primary);
+  font-size: 17px;
+}
+
+.risk-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.risk-card ul {
+  margin: 12px 0 0;
+  padding: 12px 14px 12px 30px;
+  background: #F8FAFC;
+  border-radius: 10px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.risk-card li + li {
+  margin-top: 5px;
+}
+
+/* =========================================================
+   MODAL DETALLE DE GERENCIA
+   ========================================================= */
+
+.gerencia-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.52);
+  z-index: 3000;
+}
+
+.gerencia-modal {
+  width: min(850px, 100%);
+  max-height: 86vh;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.gerencia-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.gerencia-modal-header h2 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 22px;
+}
+
+.gerencia-modal-header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gerencia-modal-close {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #EAF2FB;
+  color: var(--primary);
+  font: inherit;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.gerencia-modal-content {
+  max-height: calc(86vh - 85px);
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+.gerencia-detail-list {
+  display: grid;
+  gap: 12px;
+}
+
+.gerencia-detail-item {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.gerencia-detail-item h3 {
+  margin: 0 0 10px;
+  color: var(--primary);
+}
+
+.gerencia-detail-item p {
+  margin: 6px 0;
+  color: #475569;
+  font-size: 14px;
+}
+
+.gerencia-detail-item strong {
+  color: #1F2937;
+}
+
+/* ---------- EMPTY / ERROR DENTRO DEL MÓDULO ---------- */
+.gerencia-detail-list .empty,
+.bottleneck-grid .empty,
+.risk-grid .empty {
+  color: var(--muted);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+  .gerencia-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gerencia-layout,
+  .bottleneck-grid,
+  .risk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .mini-row {
+    grid-template-columns: 1fr 52px;
+  }
+
+  .mini-row .mini-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .gerencia-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .gerencia-modal-overlay {
+    padding: 10px;
+  }
+}

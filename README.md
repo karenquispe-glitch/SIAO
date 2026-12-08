@@ -1,50 +1,42 @@
-# SIAO - Sistema Integrado Académico Operacional
+# SIAO — Sistema Inteligente de Asistencia Operativa
 
-## Requisitos y Arquitectura Laravel MVC
+Versión consolidada y limpia del proyecto SIAO (ESAM).
 
-El sistema SIAO ha sido estructurado en una arquitectura **Modelo-Vista-Controlador (MVC) en PHP / Laravel** con autenticación por roles, permisos granulares, registro de auditoría en base de datos PostgreSQL, middleware de acceso y vistas responsivas.
+## Estructura
 
----
+- `backend/`: Laravel 12 API.
+- `frontend/`: React + TypeScript + Vite.
+- `database/`: restauración completa de PostgreSQL (`SIAO_DEMO`).
+- `docs/`: documentación técnica y estado funcional.
 
-## 🔑 Usuarios de Demostración & Credenciales
+## Arranque rápido
 
-Contraseña única para entornos de desarrollo/demo: **`Siao2026!`**
+1. Crear la base PostgreSQL `SIAO_DEMO`.
+2. Ejecutar `database/SIAO_DEMO_RESTAURACION_COMPLETA.sql`.
+3. Backend:
+   - `cd backend`
+   - `composer install`
+   - `copy .env.example .env` (Windows)
+   - configurar PostgreSQL en `.env`
+   - `php artisan key:generate`
+   - `php artisan optimize:clear`
+   - `php artisan storage:link`
+   - `php artisan serve`
+4. Frontend:
+   - `cd frontend`
+   - `npm install`
+   - `npm run dev`
+5. Abrir `http://localhost:5173`.
 
-| Rol | Correo Electrónico | Dashboard / Redirección Inicial |
-|---|---|---|
-| **Administrador** | `admin@siao.test` | `/administracion/dashboard` |
-| **Gerencia** | `gerencia@siao.test` | `/gerencia/dashboard` |
-| **Admisiones** | `admisiones@siao.test` | `/admisiones/dashboard` |
-| **Marketing** | `marketing@siao.test` | `/marketing/dashboard` |
-| **Coordinación Académica** | `academico@siao.test` | `/academico/dashboard` |
-| **Contabilidad** | `contabilidad@siao.test` | `/financiero/dashboard` |
-| **Estudiante** | `estudiante@siao.test` | `/portal-estudiante` |
-| **Multi-Rol** | `multirole@siao.test` | *Muestra selector de perfil autorizado (Admin + Gerencia)* |
+## Credenciales demo
 
-> ⚠️ **ATENCIÓN DE SEGURIDAD**: La contraseña de demostración `Siao2026!` debe ser cambiada obligatoriamente al desplegar a producción.
+Contraseña demo: `Demo123!`
 
----
-
-## ⚙️ Estructura del Código Laravel
-
-- `laravel/app/Models/User.php`: Modelo principal con métodos `hasRole`, `hasAnyRole`, `hasPermission`, `hasAnyPermission` y relaciones Eloquent.
-- `laravel/app/Models/Role.php` y `Permission.php`: Modelos de autorización.
-- `laravel/app/Models/Audit.php`: Registro de auditoría de accesos.
-- `laravel/app/Http/Controllers/Auth/AuthenticatedSessionController.php`: Controlador de login con límite de intentos fallidos, bloqueo temporal, regeneración de sesión y registro de auditoría.
-- `laravel/app/Http/Controllers/DashboardRedirectController.php`: Redireccionamiento dinámico según rol asignado.
-- `laravel/app/Http/Middleware/EnsureActiveUser.php`, `EnsureRole.php`, `EnsurePermission.php`: Capa de seguridad backend middleware.
-- `laravel/routes/web.php` y `auth.php`: Enrutamiento protegido.
-- `laravel/database/migrations/`: Migraciones de tablas `users`, `roles`, `permissions`, `role_user`, `permission_role`, `audits`.
-- `laravel/database/seeders/DatabaseSeeder.php`: Población de datos con los 7 roles predeterminados, permisos y usuarios de prueba.
-
----
-
-## 🚀 Despliegue en Servidor PHP/Laravel
-
-1. Clonar el repositorio y acceder a la carpeta `laravel`.
-2. Instalar dependencias PHP: `composer install`.
-3. Copiar configuración: `cp .env.example .env`.
-4. Generar clave de aplicación: `php artisan key:generate`.
-5. Ejecutar migraciones y seeders: `php artisan migrate:fresh --seed`.
-6. Compilar recursos con Vite: `npm run build`.
-7. Iniciar servidor: `php artisan serve`.
+- Administrador: `admin@siao.demo`
+- Marketing: `marketing@siao.demo`
+- Admisiones: `admisiones@siao.demo`
+- Gerencia: `gerencia@siao.demo`
+- Coordinación: `coordinacion@siao.demo`
+- Contabilidad: `contabilidad@siao.demo`
+- Sistemas / Soporte: `sistemas@siao.demo`
+- Estudiante: `juan.perez@example.com`

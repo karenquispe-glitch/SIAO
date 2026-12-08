@@ -1,0 +1,12 @@
+import {useEffect,useState} from 'react';
+import {PageHeader} from '../../../shared/components/PageHeader';
+import {ErrorMessage} from '../../../shared/components/ErrorMessage';
+import {getRolesAdmin,getUsuariosAdmin,cambiarAccesoUsuario,cambiarRolUsuario,type AdminRol,type AdminUsuario} from '../services/admin.service';
+import '../admin.css';
+export default function UsuariosAccesos(){
+ const [users,setUsers]=useState<AdminUsuario[]>([]); const [roles,setRoles]=useState<AdminRol[]>([]); const [error,setError]=useState(''); const [msg,setMsg]=useState('');
+ const load=()=>Promise.all([getUsuariosAdmin(),getRolesAdmin()]).then(([u,r])=>{setUsers(u);setRoles(r)}).catch(e=>setError(e.message)); useEffect(()=>{load()},[]);
+ const run=async(fn:()=>Promise<unknown>)=>{setError('');setMsg('');try{await fn();setMsg('Cambio guardado.');await load()}catch(e:any){setError(e.message)}};
+ return <><PageHeader title="Usuarios y accesos" subtitle="Usuarios institucionales en solo lectura; aquí se administra únicamente su acceso y roles dentro de SIAO."/>{error&&<ErrorMessage message={error}/>} {msg&&<div className="admin-ok">{msg}</div>}
+ <div className="table-wrap"><table className="table"><thead><tr><th>Usuario</th><th>Cargo / sede</th><th>Acceso SIAO</th><th>Roles asignados</th><th>Asignar / retirar rol</th></tr></thead><tbody>{users.map(u=><tr key={u.id_usuario}><td><strong>{u.nombre}</strong><br/><small>{u.correo}</small></td><td>{u.cargo||'—'}<br/><small>{u.sede||'—'}</small></td><td><button className={`btn admin-btn-small ${u.acceso_siao?'admin-btn-danger':'btn-primary'}`} onClick={()=>run(()=>cambiarAccesoUsuario(u.id_usuario,!u.acceso_siao))}>{u.acceso_siao?'Desactivar acceso':'Activar acceso'}</button></td><td><div className="admin-role-list">{u.roles.length?u.roles.map(r=><span key={r.codigo} className={`admin-role-chip ${r.asignacion_activa?'':'off'}`}>{r.nombre}{r.es_principal?' ★':''}</span>):<span className="admin-muted">Sin roles</span>}</div></td><td><select defaultValue="" onChange={e=>{const value=e.target.value;if(!value)return;const [codigo,flag]=value.split('|');run(()=>cambiarRolUsuario(u.id_usuario,codigo,flag==='1'));e.currentTarget.value=''}}><option value="">Seleccionar acción…</option>{roles.filter(r=>r.activo).flatMap(r=>{const assigned=u.roles.some(x=>x.codigo===r.codigo&&x.asignacion_activa);return [<option key={`${r.codigo}-${assigned}`} value={`${r.codigo}|${assigned?'0':'1'}`}>{assigned?'Retirar':'Asignar'} {r.nombre}</option>]})}</select></td></tr>)}</tbody></table></div></>
+}

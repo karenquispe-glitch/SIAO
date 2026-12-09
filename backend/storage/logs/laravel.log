@@ -1120,3 +1120,311 @@ LINE 44:        OR sc1.id_registro_marketing = rm.id_registro
 #51 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
 #52 {main}
 "} 
+[2026-12-09 14:09:40] local.ERROR: SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: SIAO_DEMO, SQL: SELECT p.id_programa,p.nombre AS programa,p.tipo,p.modalidad,p.activo,
+       COALESCE(p.estado, CASE WHEN p.activo THEN 'VIGENTE' ELSE 'BAJA' END) AS estado_programa,
+       m.id_modulo,m.nombre AS modulo,m.fecha_inicio,m.fecha_fin,m.estado AS estado_modulo,
+       d.id_docente,d.nombre_completo AS docente,d.correo AS docente_correo,
+       sud.id_solicitud,sud.estado AS estado_usuario_docente,sud.plataforma,sud.usuario_acceso,
+       sud.solicitado_en,sud.creado_en AS usuario_creado_en,sud.entregado_en,sud.mensaje_coordinacion,sud.mensaje_sistemas
+FROM externo.programas p
+LEFT JOIN externo.modulos m ON m.id_programa=p.id_programa
+LEFT JOIN LATERAL (
+    SELECT ad.id_docente FROM externo.asignaciones_docentes ad
+    WHERE ad.id_modulo=m.id_modulo AND ad.estado<>'BAJA'
+    ORDER BY ad.id_asignacion DESC LIMIT 1
+) adx ON TRUE
+LEFT JOIN externo.docentes d ON d.id_docente=adx.id_docente
+LEFT JOIN LATERAL (
+    SELECT s.* FROM siao.solicitudes_usuarios_docentes s
+    WHERE s.id_modulo_externo=m.id_modulo
+      AND (s.id_docente_externo=d.id_docente OR (s.id_docente_externo IS NULL AND LOWER(s.docente_nombre)=LOWER(d.nombre_completo)))
+    ORDER BY s.id_solicitud DESC LIMIT 1
+) sud ON TRUE
+WHERE p.id_sede=1
+ORDER BY p.activo DESC,p.nombre,m.fecha_inicio NULLS LAST,m.id_modulo) {"exception":"[object] (Illuminate\\Database\\QueryException(code: 42P01): SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: SIAO_DEMO, SQL: SELECT p.id_programa,p.nombre AS programa,p.tipo,p.modalidad,p.activo,
+       COALESCE(p.estado, CASE WHEN p.activo THEN 'VIGENTE' ELSE 'BAJA' END) AS estado_programa,
+       m.id_modulo,m.nombre AS modulo,m.fecha_inicio,m.fecha_fin,m.estado AS estado_modulo,
+       d.id_docente,d.nombre_completo AS docente,d.correo AS docente_correo,
+       sud.id_solicitud,sud.estado AS estado_usuario_docente,sud.plataforma,sud.usuario_acceso,
+       sud.solicitado_en,sud.creado_en AS usuario_creado_en,sud.entregado_en,sud.mensaje_coordinacion,sud.mensaje_sistemas
+FROM externo.programas p
+LEFT JOIN externo.modulos m ON m.id_programa=p.id_programa
+LEFT JOIN LATERAL (
+    SELECT ad.id_docente FROM externo.asignaciones_docentes ad
+    WHERE ad.id_modulo=m.id_modulo AND ad.estado<>'BAJA'
+    ORDER BY ad.id_asignacion DESC LIMIT 1
+) adx ON TRUE
+LEFT JOIN externo.docentes d ON d.id_docente=adx.id_docente
+LEFT JOIN LATERAL (
+    SELECT s.* FROM siao.solicitudes_usuarios_docentes s
+    WHERE s.id_modulo_externo=m.id_modulo
+      AND (s.id_docente_externo=d.id_docente OR (s.id_docente_externo IS NULL AND LOWER(s.docente_nombre)=LOWER(d.nombre_completo)))
+    ORDER BY s.id_solicitud DESC LIMIT 1
+) sud ON TRUE
+WHERE p.id_sede=1
+ORDER BY p.activo DESC,p.nombre,m.fecha_inicio NULLS LAST,m.id_modulo) at C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:838)
+[stacktrace]
+#0 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(794): Illuminate/Database/Connection->runQueryCallback('SELECT p.id_pro...', Array, Object(Closure))
+#1 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(411): Illuminate/Database/Connection->run('SELECT p.id_pro...', Array, Object(Closure))
+#2 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(491): Illuminate/Database/Connection->select('SELECT p.id_pro...', Array)
+#3 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(363): Illuminate/Database/DatabaseManager->__call('select', Array)
+#4 C:/xampp/htdocs/SIAO/backend/app/Services/Coordinacion/CoordinacionAcademicaService.php(39): Illuminate/Support/Facades/Facade::__callStatic('select', Array)
+#5 C:/xampp/htdocs/SIAO/backend/app/Http/Controllers/Coordinacion/CoordinacionController.php(17): App/Services/Coordinacion/CoordinacionAcademicaService->programasModulos(1)
+#6 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App/Http/Controllers/Coordinacion/CoordinacionController->programas(Object(Illuminate/Http/Request), Object(App/Services/Coordinacion/CoordinacionAcademicaService))
+#7 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/Coordinacion/CoordinacionController), 'programas')
+#8 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate/Routing/Route->runController()
+#9 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate/Routing/Route->run()
+#10 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#11 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/RequireRole.php(40): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#12 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/RequireRole->handle(Object(Illuminate/Http/Request), Object(Closure), 'COORDINACION')
+#13 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/ApiTokenAuth.php(23): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#14 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/ApiTokenAuth->handle(Object(Illuminate/Http/Request), Object(Closure))
+#15 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#16 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#19 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#20 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#21 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#22 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#23 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#24 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#25 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#26 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#30 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#31 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#32 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#33 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#34 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(74): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#35 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#36 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#37 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#38 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#44 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#45 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#46 C:/xampp/htdocs/SIAO/backend/public/index.php(14): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#47 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
+#48 {main}
+
+[previous exception] [object] (PDOException(code: 42P01): SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ at C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:425)
+[stacktrace]
+#0 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(425): PDOStatement->execute()
+#1 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(827): Illuminate/Database/Connection->Illuminate/Database/{closure}('SELECT p.id_pro...', Array)
+#2 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(794): Illuminate/Database/Connection->runQueryCallback('SELECT p.id_pro...', Array, Object(Closure))
+#3 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(411): Illuminate/Database/Connection->run('SELECT p.id_pro...', Array, Object(Closure))
+#4 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(491): Illuminate/Database/Connection->select('SELECT p.id_pro...', Array)
+#5 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(363): Illuminate/Database/DatabaseManager->__call('select', Array)
+#6 C:/xampp/htdocs/SIAO/backend/app/Services/Coordinacion/CoordinacionAcademicaService.php(39): Illuminate/Support/Facades/Facade::__callStatic('select', Array)
+#7 C:/xampp/htdocs/SIAO/backend/app/Http/Controllers/Coordinacion/CoordinacionController.php(17): App/Services/Coordinacion/CoordinacionAcademicaService->programasModulos(1)
+#8 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App/Http/Controllers/Coordinacion/CoordinacionController->programas(Object(Illuminate/Http/Request), Object(App/Services/Coordinacion/CoordinacionAcademicaService))
+#9 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/Coordinacion/CoordinacionController), 'programas')
+#10 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate/Routing/Route->runController()
+#11 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate/Routing/Route->run()
+#12 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#13 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/RequireRole.php(40): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#14 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/RequireRole->handle(Object(Illuminate/Http/Request), Object(Closure), 'COORDINACION')
+#15 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/ApiTokenAuth.php(23): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#16 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/ApiTokenAuth->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#19 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#21 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#22 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#23 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#24 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#25 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#26 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#27 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#28 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#32 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#33 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#34 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#35 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#36 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(74): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#37 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#38 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#44 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#45 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#46 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#47 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#48 C:/xampp/htdocs/SIAO/backend/public/index.php(14): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#49 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
+#50 {main}
+"} 
+[2026-12-09 14:09:40] local.ERROR: SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: SIAO_DEMO, SQL: SELECT p.id_programa,p.nombre AS programa,p.tipo,p.modalidad,p.activo,
+       COALESCE(p.estado, CASE WHEN p.activo THEN 'VIGENTE' ELSE 'BAJA' END) AS estado_programa,
+       m.id_modulo,m.nombre AS modulo,m.fecha_inicio,m.fecha_fin,m.estado AS estado_modulo,
+       d.id_docente,d.nombre_completo AS docente,d.correo AS docente_correo,
+       sud.id_solicitud,sud.estado AS estado_usuario_docente,sud.plataforma,sud.usuario_acceso,
+       sud.solicitado_en,sud.creado_en AS usuario_creado_en,sud.entregado_en,sud.mensaje_coordinacion,sud.mensaje_sistemas
+FROM externo.programas p
+LEFT JOIN externo.modulos m ON m.id_programa=p.id_programa
+LEFT JOIN LATERAL (
+    SELECT ad.id_docente FROM externo.asignaciones_docentes ad
+    WHERE ad.id_modulo=m.id_modulo AND ad.estado<>'BAJA'
+    ORDER BY ad.id_asignacion DESC LIMIT 1
+) adx ON TRUE
+LEFT JOIN externo.docentes d ON d.id_docente=adx.id_docente
+LEFT JOIN LATERAL (
+    SELECT s.* FROM siao.solicitudes_usuarios_docentes s
+    WHERE s.id_modulo_externo=m.id_modulo
+      AND (s.id_docente_externo=d.id_docente OR (s.id_docente_externo IS NULL AND LOWER(s.docente_nombre)=LOWER(d.nombre_completo)))
+    ORDER BY s.id_solicitud DESC LIMIT 1
+) sud ON TRUE
+WHERE p.id_sede=1
+ORDER BY p.activo DESC,p.nombre,m.fecha_inicio NULLS LAST,m.id_modulo) {"exception":"[object] (Illuminate\\Database\\QueryException(code: 42P01): SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: SIAO_DEMO, SQL: SELECT p.id_programa,p.nombre AS programa,p.tipo,p.modalidad,p.activo,
+       COALESCE(p.estado, CASE WHEN p.activo THEN 'VIGENTE' ELSE 'BAJA' END) AS estado_programa,
+       m.id_modulo,m.nombre AS modulo,m.fecha_inicio,m.fecha_fin,m.estado AS estado_modulo,
+       d.id_docente,d.nombre_completo AS docente,d.correo AS docente_correo,
+       sud.id_solicitud,sud.estado AS estado_usuario_docente,sud.plataforma,sud.usuario_acceso,
+       sud.solicitado_en,sud.creado_en AS usuario_creado_en,sud.entregado_en,sud.mensaje_coordinacion,sud.mensaje_sistemas
+FROM externo.programas p
+LEFT JOIN externo.modulos m ON m.id_programa=p.id_programa
+LEFT JOIN LATERAL (
+    SELECT ad.id_docente FROM externo.asignaciones_docentes ad
+    WHERE ad.id_modulo=m.id_modulo AND ad.estado<>'BAJA'
+    ORDER BY ad.id_asignacion DESC LIMIT 1
+) adx ON TRUE
+LEFT JOIN externo.docentes d ON d.id_docente=adx.id_docente
+LEFT JOIN LATERAL (
+    SELECT s.* FROM siao.solicitudes_usuarios_docentes s
+    WHERE s.id_modulo_externo=m.id_modulo
+      AND (s.id_docente_externo=d.id_docente OR (s.id_docente_externo IS NULL AND LOWER(s.docente_nombre)=LOWER(d.nombre_completo)))
+    ORDER BY s.id_solicitud DESC LIMIT 1
+) sud ON TRUE
+WHERE p.id_sede=1
+ORDER BY p.activo DESC,p.nombre,m.fecha_inicio NULLS LAST,m.id_modulo) at C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:838)
+[stacktrace]
+#0 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(794): Illuminate/Database/Connection->runQueryCallback('SELECT p.id_pro...', Array, Object(Closure))
+#1 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(411): Illuminate/Database/Connection->run('SELECT p.id_pro...', Array, Object(Closure))
+#2 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(491): Illuminate/Database/Connection->select('SELECT p.id_pro...', Array)
+#3 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(363): Illuminate/Database/DatabaseManager->__call('select', Array)
+#4 C:/xampp/htdocs/SIAO/backend/app/Services/Coordinacion/CoordinacionAcademicaService.php(39): Illuminate/Support/Facades/Facade::__callStatic('select', Array)
+#5 C:/xampp/htdocs/SIAO/backend/app/Http/Controllers/Coordinacion/CoordinacionController.php(17): App/Services/Coordinacion/CoordinacionAcademicaService->programasModulos(1)
+#6 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App/Http/Controllers/Coordinacion/CoordinacionController->programas(Object(Illuminate/Http/Request), Object(App/Services/Coordinacion/CoordinacionAcademicaService))
+#7 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/Coordinacion/CoordinacionController), 'programas')
+#8 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate/Routing/Route->runController()
+#9 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate/Routing/Route->run()
+#10 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#11 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/RequireRole.php(40): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#12 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/RequireRole->handle(Object(Illuminate/Http/Request), Object(Closure), 'COORDINACION')
+#13 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/ApiTokenAuth.php(23): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#14 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/ApiTokenAuth->handle(Object(Illuminate/Http/Request), Object(Closure))
+#15 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#16 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#19 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#20 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#21 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#22 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#23 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#24 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#25 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#26 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#30 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#31 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#32 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#33 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#34 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(74): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#35 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#36 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#37 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#38 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#44 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#45 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#46 C:/xampp/htdocs/SIAO/backend/public/index.php(14): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#47 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
+#48 {main}
+
+[previous exception] [object] (PDOException(code: 42P01): SQLSTATE[42P01]: Undefined table: 7 ERROR:  no existe la relación «externo.asignaciones_docentes»
+LINE 10:     SELECT ad.id_docente FROM externo.asignaciones_docentes ...
+                                       ^ at C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php:425)
+[stacktrace]
+#0 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(425): PDOStatement->execute()
+#1 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(827): Illuminate/Database/Connection->Illuminate/Database/{closure}('SELECT p.id_pro...', Array)
+#2 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(794): Illuminate/Database/Connection->runQueryCallback('SELECT p.id_pro...', Array, Object(Closure))
+#3 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/Connection.php(411): Illuminate/Database/Connection->run('SELECT p.id_pro...', Array, Object(Closure))
+#4 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(491): Illuminate/Database/Connection->select('SELECT p.id_pro...', Array)
+#5 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(363): Illuminate/Database/DatabaseManager->__call('select', Array)
+#6 C:/xampp/htdocs/SIAO/backend/app/Services/Coordinacion/CoordinacionAcademicaService.php(39): Illuminate/Support/Facades/Facade::__callStatic('select', Array)
+#7 C:/xampp/htdocs/SIAO/backend/app/Http/Controllers/Coordinacion/CoordinacionController.php(17): App/Services/Coordinacion/CoordinacionAcademicaService->programasModulos(1)
+#8 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App/Http/Controllers/Coordinacion/CoordinacionController->programas(Object(Illuminate/Http/Request), Object(App/Services/Coordinacion/CoordinacionAcademicaService))
+#9 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate/Routing/ControllerDispatcher->dispatch(Object(Illuminate/Routing/Route), Object(App/Http/Controllers/Coordinacion/CoordinacionController), 'programas')
+#10 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate/Routing/Route->runController()
+#11 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate/Routing/Route->run()
+#12 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Routing/Router->Illuminate/Routing/{closure}(Object(Illuminate/Http/Request))
+#13 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/RequireRole.php(40): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#14 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/RequireRole->handle(Object(Illuminate/Http/Request), Object(Closure), 'COORDINACION')
+#15 C:/xampp/htdocs/SIAO/backend/app/Http/Middleware/ApiTokenAuth.php(23): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#16 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App/Http/Middleware/ApiTokenAuth->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Routing/Middleware/SubstituteBindings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#19 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#21 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#22 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#23 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#24 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#25 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#26 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#27 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#28 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#31 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#32 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#33 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#34 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#35 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#36 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(74): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#37 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#38 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#39 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#40 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#41 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#42 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#43 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#44 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#45 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#46 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#47 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#48 C:/xampp/htdocs/SIAO/backend/public/index.php(14): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#49 C:/xampp/htdocs/SIAO/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
+#50 {main}
+"} 

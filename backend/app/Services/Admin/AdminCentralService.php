@@ -2,8 +2,10 @@
 
 namespace App\Services\Admin;
 
+use App\Services\AI\AssistantService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -562,7 +564,12 @@ class AdminCentralService
         return DB::table('siao.base_conocimiento as b')
             ->leftJoin('externo.usuarios as u', 'u.id_usuario', '=', 'b.actualizado_por_usuario_externo')
             ->select('b.*', 'u.nombre_completo as actualizado_por')
-            ->orderByDesc('b.activo')->orderBy('b.categoria')->orderBy('b.titulo')->get()->map(fn ($r) => (array) $r)->all();
+            ->orderByDesc('b.activo')->orderBy('b.categoria')->orderBy('b.titulo')->get()
+            ->map(function ($r) {
+                $row = (array) $r;
+                $row['roles_visibles'] = json_decode((string) ($row['roles_visibles'] ?? '[]'), true) ?: [];
+                return $row;
+            })->all();
     }
 
     public function crearArticulo(array $data, int $actorId): array
@@ -571,7 +578,9 @@ class AdminCentralService
             'titulo' => trim($data['titulo']),
             'categoria' => trim($data['categoria'] ?? 'General'),
             'contenido' => trim($data['contenido']),
-            'activo' => true,
+            'palabras_clave' => trim((string) ($data['palabras_clave'] ?? '')),
+            'roles_visibles' => json_encode(array_values($data['roles_visibles'] ?? ['TODOS'])),
+            'activo' => (bool) ($data['activo'] ?? true),
             'creado_por_usuario_externo' => $actorId,
             'actualizado_por_usuario_externo' => $actorId,
             'creado_en' => now(),
@@ -585,9 +594,10 @@ class AdminCentralService
     {
         if (!DB::table('siao.base_conocimiento')->where('id_articulo', $id)->exists()) abort(404, 'Artículo no encontrado.');
         $update = ['actualizado_por_usuario_externo' => $actorId, 'actualizado_en' => now()];
-        foreach (['titulo','categoria','contenido','activo'] as $key) {
+        foreach (['titulo','categoria','contenido','palabras_clave','activo'] as $key) {
             if (array_key_exists($key, $data)) $update[$key] = $data[$key];
         }
+        if (array_key_exists('roles_visibles', $data)) $update['roles_visibles'] = json_encode(array_values($data['roles_visibles']));
         DB::table('siao.base_conocimiento')->where('id_articulo', $id)->update($update);
         $this->auditar($actorId, 'ACTUALIZAR_ARTICULO', 'ADMIN', 'base_conocimiento', (string) $id, $update);
         return ['message' => 'Artículo actualizado.'];
@@ -596,50 +606,60 @@ class AdminCentralService
     public function integraciones(): array
     {
         return [
-            $this->probarIntegracion('BD_INSTITUCIONAL'),
-            $this->probarIntegracion('DOCUMENTOS'),
-            $this->probarIntegracion('IA_ASISTENTE'),
+            $this->estadoBaseInstitucional(false),
+            $this->estadoDocumentos(false),
+            app(AssistantService::class)->integrationStatus(false),
         ];
     }
 
     public function probarIntegracion(string $codigo): array
     {
         $codigo = strtoupper($codigo);
-        if ($codigo === 'BD_INSTITUCIONAL') {
-            try {
-                DB::table('externo.usuarios')->limit(1)->get();
-                return [
-                    'codigo' => $codigo,
-                    'nombre' => 'Base institucional',
-                    'estado' => 'CONECTADA',
-                    'detalle' => 'Esquema externo disponible. En la demo representa la conexión institucional de solo lectura.',
-                    'solo_lectura' => true,
-                ];
-            } catch (Throwable $e) {
-                return ['codigo'=>$codigo,'nombre'=>'Base institucional','estado'=>'ERROR','detalle'=>'No se pudo consultar el origen externo.','solo_lectura'=>true];
+        return match ($codigo) {
+            'BD_INSTITUCIONAL' => $this->estadoBaseInstitucional(true),
+            'DOCUMENTOS' => $this->estadoDocumentos(true),
+            'IA_ASISTENTE' => app(AssistantService::class)->integrationStatus(true),
+            default => abort(404, 'Integración no reconocida.'),
+        };
+    }
+
+    private function estadoBaseInstitucional(bool $probe): array
+    {
+        try {
+            $usuarios = DB::table('externo.usuarios')->count();
+            $estudiantes = DB::table('externo.estudiantes')->count();
+            $programas = DB::table('externo.programas')->where('activo', true)->count();
+            return [
+                'codigo'=>'BD_INSTITUCIONAL','nombre'=>'Base institucional','estado'=>'CONECTADA',
+                'detalle'=>$probe ? 'Consulta real completada correctamente sobre el origen institucional de demostración.' : 'Origen institucional disponible en modo de solo lectura.',
+                'solo_lectura'=>true,
+                'metadatos'=>['usuarios'=>$usuarios,'estudiantes'=>$estudiantes,'programas_activos'=>$programas,'origen'=>'esquema externo (demo)'],
+            ];
+        } catch (Throwable $e) {
+            return ['codigo'=>'BD_INSTITUCIONAL','nombre'=>'Base institucional','estado'=>'ERROR','detalle'=>'No se pudo consultar el origen externo: '.$e->getMessage(),'solo_lectura'=>true,'metadatos'=>[]];
+        }
+    }
+
+    private function estadoDocumentos(bool $probe): array
+    {
+        try {
+            if (!Storage::disk('local')->exists('documentos')) Storage::disk('local')->makeDirectory('documentos');
+            if ($probe) {
+                $path = 'integraciones/siao_test_'.uniqid().'.txt';
+                Storage::disk('local')->put($path, 'SIAO_STORAGE_OK');
+                $ok = Storage::disk('local')->get($path) === 'SIAO_STORAGE_OK';
+                Storage::disk('local')->delete($path);
+                if (!$ok) throw new \RuntimeException('La lectura de comprobación no coincidió con la escritura.');
             }
-        }
-        if ($codigo === 'DOCUMENTOS') {
-            $ok = is_dir(storage_path('app')) && is_writable(storage_path('app'));
             return [
-                'codigo' => $codigo,
-                'nombre' => 'Almacenamiento documental',
-                'estado' => $ok ? 'DISPONIBLE' : 'ERROR',
-                'detalle' => $ok ? 'Laravel puede acceder al almacenamiento local de documentos.' : 'El almacenamiento no está disponible o no tiene permisos de escritura.',
-                'solo_lectura' => false,
+                'codigo'=>'DOCUMENTOS','nombre'=>'Almacenamiento documental','estado'=>'CONECTADO',
+                'detalle'=>$probe ? 'Prueba real de escritura, lectura y eliminación completada correctamente.' : 'Almacenamiento local de SIAO disponible para documentos.',
+                'solo_lectura'=>false,
+                'metadatos'=>['proveedor'=>'Local SIAO','disco'=>'local','ruta_logica'=>'storage/app/private/documentos'],
             ];
+        } catch (Throwable $e) {
+            return ['codigo'=>'DOCUMENTOS','nombre'=>'Almacenamiento documental','estado'=>'ERROR','detalle'=>'Falló la prueba del almacenamiento: '.$e->getMessage(),'solo_lectura'=>false,'metadatos'=>[]];
         }
-        if ($codigo === 'IA_ASISTENTE') {
-            $configured = (bool) (config('services.openai.key') ?: getenv('OPENAI_API_KEY'));
-            return [
-                'codigo' => $codigo,
-                'nombre' => 'Asistente IA',
-                'estado' => $configured ? 'CONFIGURADA' : 'NO_CONFIGURADA',
-                'detalle' => $configured ? 'Existe una clave de proveedor configurada en el entorno.' : 'La interfaz está disponible, pero no se detectó una clave de proveedor en el entorno.',
-                'solo_lectura' => false,
-            ];
-        }
-        abort(404, 'Integración no reconocida.');
     }
 
     public function auditoria(int $limit = 200): array

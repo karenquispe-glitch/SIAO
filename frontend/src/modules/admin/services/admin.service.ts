@@ -14,8 +14,8 @@ export interface AdminPermiso { id_permiso:number; codigo:string; modulo:string;
 export interface AdminPrograma { id_programa:number; nombre:string; tipo:string; modalidad:string; activo:boolean; sede?:string; requisitos:number; id_plantilla?:number|null; plantilla?:string|null; }
 export interface CatalogoRequisito { id_requisito:number; nombre:string; descripcion?:string; activo:boolean; }
 export interface ReglaAutomatica { codigo:string; nombre:string; descripcion?:string; activo:boolean; aviso_minutos:number; alta_minutos:number|null; critica_minutos:number|null; actualizado_en?:string; ultima_ejecucion_en?:string|null; }
-export interface ArticuloConocimiento { id_articulo:number; titulo:string; categoria:string; contenido:string; activo:boolean; actualizado_por?:string; creado_en:string; actualizado_en:string; }
-export interface IntegracionEstado { codigo:string; nombre:string; estado:string; detalle:string; solo_lectura:boolean; }
+export interface ArticuloConocimiento { id_articulo:number; titulo:string; categoria:string; contenido:string; palabras_clave?:string; roles_visibles:string[]; activo:boolean; actualizado_por?:string; creado_en:string; actualizado_en:string; }
+export interface IntegracionEstado { codigo:string; nombre:string; estado:string; detalle:string; solo_lectura:boolean; metadatos?:Record<string,string|number|boolean|null>; }
 export interface AuditoriaRow { id_auditoria:number; usuario?:string; id_usuario_externo?:number; rol?:string; accion:string; modulo?:string; entidad?:string; entidad_id?:string; detalle?:unknown; ip?:string; creada_en:string; }
 export interface ConfigItem { clave:string; valor:string; descripcion?:string; editable:boolean; actualizado_en?:string; }
 
@@ -48,8 +48,8 @@ export const getReglas=()=>api<ReglaAutomatica[]>('/admin/reglas');
 export const guardarReglas=(reglas:ReglaAutomatica[])=>api<{message:string}>('/admin/reglas',{method:'PUT',body:JSON.stringify({reglas})});
 export const ejecutarReglas=()=>api<{message:string;resumen:Record<string,number>}>('/admin/reglas/ejecutar',{method:'POST'});
 export const getArticulos=()=>api<ArticuloConocimiento[]>('/admin/base-conocimiento');
-export const crearArticulo=(data:{titulo:string;categoria:string;contenido:string})=>api<{message:string;id_articulo:number}>('/admin/base-conocimiento',{method:'POST',body:JSON.stringify(data)});
-export const actualizarArticulo=(id:number,data:Partial<Pick<ArticuloConocimiento,'titulo'|'categoria'|'contenido'|'activo'>>)=>api<{message:string}>(`/admin/base-conocimiento/${id}`,{method:'PATCH',body:JSON.stringify(data)});
+export const crearArticulo=(data:{titulo:string;categoria:string;contenido:string;palabras_clave?:string;roles_visibles?:string[];activo?:boolean})=>api<{message:string;id_articulo:number}>('/admin/base-conocimiento',{method:'POST',body:JSON.stringify(data)});
+export const actualizarArticulo=(id:number,data:Partial<Pick<ArticuloConocimiento,'titulo'|'categoria'|'contenido'|'palabras_clave'|'roles_visibles'|'activo'>>)=>api<{message:string}>(`/admin/base-conocimiento/${id}`,{method:'PATCH',body:JSON.stringify(data)});
 export const getIntegraciones=()=>api<IntegracionEstado[]>('/admin/integraciones');
 export const probarIntegracion=(codigo:string)=>api<IntegracionEstado>(`/admin/integraciones/${codigo}/probar`,{method:'POST'});
 export const getAuditoria=(limit=200)=>api<AuditoriaRow[]>(`/admin/auditoria?limit=${limit}`);

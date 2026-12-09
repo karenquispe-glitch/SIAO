@@ -212,6 +212,10 @@ class AdminCentralController extends Controller
             'titulo' => ['required','string','max:220'],
             'categoria' => ['required','string','max:100'],
             'contenido' => ['required','string','max:20000'],
+            'palabras_clave' => ['nullable','string','max:1000'],
+            'roles_visibles' => ['nullable','array','min:1'],
+            'roles_visibles.*' => ['string','max:40'],
+            'activo' => ['nullable','boolean'],
         ]);
         return response()->json($s->crearArticulo($data, $this->actor($request)), 201);
     }
@@ -222,6 +226,9 @@ class AdminCentralController extends Controller
             'titulo' => ['sometimes','required','string','max:220'],
             'categoria' => ['sometimes','required','string','max:100'],
             'contenido' => ['sometimes','required','string','max:20000'],
+            'palabras_clave' => ['sometimes','nullable','string','max:1000'],
+            'roles_visibles' => ['sometimes','array','min:1'],
+            'roles_visibles.*' => ['string','max:40'],
             'activo' => ['sometimes','boolean'],
         ]);
         return response()->json($s->actualizarArticulo($id, $data, $this->actor($request)));

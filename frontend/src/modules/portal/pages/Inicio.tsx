@@ -1,20 +1,2 @@
-import { useEffect, useState } from 'react';
-import { PageHeader } from '../../../shared/components/PageHeader';
-import { StatusBadge } from '../../../shared/components/StatusBadge';
-import { getPortal } from '../services/portal.service';
-
-export default function Inicio() {
-  const [data, setData] = useState<any>(null);
-  useEffect(() => { getPortal().then(setData); }, []);
-  if (!data) return <div className="card">Cargando portal...</div>;
-
-  return <>
-    <PageHeader title="Mi proceso" subtitle="Estado de tu inscripción, documentación y accesos." />
-    <div className="grid">
-      <div className="card"><small>Programa</small><h3>{data.inscripcion?.programa}</h3></div>
-      <div className="card"><small>Estado</small><p><StatusBadge value={data.inscripcion?.estado_inscripcion || '-'} /></p></div>
-      <div className="card"><small>Documentación</small><div className="metric">{data.documentacion?.validados || 0}/{data.documentacion?.requisitos_obligatorios || 0}</div></div>
-      <div className="card"><small>Accesos</small><p><StatusBadge value={data.inscripcion?.estado_credenciales || 'NO_SOLICITADO'} /></p></div>
-    </div>
-  </>;
-}
+import {useEffect,useState} from 'react';import {PageHeader} from '../../../shared/components/PageHeader';import {StatusBadge} from '../../../shared/components/StatusBadge';import {Loading} from '../../../shared/components/Loading';import {ErrorMessage} from '../../../shared/components/ErrorMessage';import {getPortal} from '../services/portal.service';const bs=(n:any)=>`Bs ${Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2})}`;
+export default function Inicio(){const[d,setD]=useState<any>(null);const[e,setE]=useState('');useEffect(()=>{getPortal().then(setD).catch(x=>setE(x.message))},[]);if(!d&&!e)return <Loading/>;return <><PageHeader title="Mi proceso" subtitle="Consulta en un solo lugar tu inscripción, documentos, pagos y accesos."/>{e&&<ErrorMessage message={e}/>}<div className="grid"><div className="card"><small>Programa</small><h3>{d?.inscripcion?.programa||'—'}</h3></div><div className="card"><small>Inscripción</small><p><StatusBadge value={d?.inscripcion?.estado_inscripcion||'SIN_DATOS'}/></p></div><div className="card"><small>Documentación</small><div className="metric">{d?.documentacion?.validados||0}/{d?.documentacion?.requisitos_obligatorios||0}</div></div><div className="card"><small>Estado financiero</small><p><StatusBadge value={d?.pago?.estado||'SIN_DATOS'}/></p><small>Saldo: {bs(d?.pago?.saldo)}</small></div><div className="card"><small>Accesos</small><p><StatusBadge value={d?.accesos?.estado||'NO_SOLICITADO'}/></p></div><div className="card"><small>Avisos</small><div className="metric">{d?.avisos?.filter((x:any)=>!x.leida).length||0}</div><small>sin leer</small></div></div></>}

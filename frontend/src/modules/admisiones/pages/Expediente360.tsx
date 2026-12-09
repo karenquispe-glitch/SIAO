@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
+import { useSession } from '../../../core/session/SessionContext';
 import { PageHeader } from '../../../shared/components/PageHeader';
 import { descargarArchivoDocumento, getBandejaRevision, getExpedienteRegistro, revisarDocumento, verArchivoDocumento, type BandejaRevisionItem, type ExpedienteAdmisiones } from '../services/admisiones.service';
 import '../admisiones.css';
 
 export default function Expediente360() {
   const { user } = useAuth();
+  const { can } = useSession();
   const [bandeja, setBandeja] = useState<BandejaRevisionItem[]>([]);
   const [selected, setSelected] = useState<number | null>(() => {
     const value = sessionStorage.getItem('siao_admisiones_registro');
@@ -119,14 +121,14 @@ export default function Expediente360() {
             <span className={`adm-badge ${doc.estado === 'VALIDADO' ? 'ok' : doc.estado === 'OBSERVADO' ? 'danger' : doc.estado === 'PENDIENTE_REVISION' ? 'warn' : 'muted'}`}>{doc.estado}</span>
             {doc.id_version && <>
               <button className="adm-btn secondary" onClick={() => abrirArchivo(doc.id_version!)}>Ver</button>
-              <button className="adm-btn secondary" onClick={() => descargarArchivo(doc.id_version!, doc.nombre_archivo || `documento-${doc.id_version}`)}>Descargar</button>
+              {can('admisiones.documentos.descargar') && <button className="adm-btn secondary" onClick={() => descargarArchivo(doc.id_version!, doc.nombre_archivo || `documento-${doc.id_version}`)}>Descargar</button>}
             </>}
             {doc.id_version && doc.estado === 'PENDIENTE_REVISION' && <>
-              <button disabled={saving} className="adm-btn success" onClick={() => revisar(doc.id_version!, 'VALIDADO')}>Validar</button>
-              <button disabled={saving} className="adm-btn danger" onClick={() => { setObservando(doc.id_version!); setMotivo(''); }}>Observar</button>
+              {can('admisiones.documentos.validar') && <button disabled={saving} className="adm-btn success" onClick={() => revisar(doc.id_version!, 'VALIDADO')}>Validar</button>}
+              {can('admisiones.documentos.observar') && <button disabled={saving} className="adm-btn danger" onClick={() => { setObservando(doc.id_version!); setMotivo(''); }}>Observar</button>}
             </>}
           </div>
-          {observando === doc.id_version && <div className="adm-observe-box">
+          {can('admisiones.documentos.observar') && observando === doc.id_version && <div className="adm-observe-box">
             <textarea value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Motivo de la observación..." />
             <button disabled={saving} className="adm-btn danger" onClick={() => revisar(doc.id_version!, 'OBSERVADO')}>Guardar observación</button>
             <button className="adm-btn secondary" onClick={() => setObservando(null)}>Cancelar</button>

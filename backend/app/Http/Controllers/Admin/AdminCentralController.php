@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Admin\AdminCentralService;
+use App\Services\Automation\AutomaticRuleService;
 use Illuminate\Http\Request;
 
 class AdminCentralController extends Controller
@@ -37,8 +38,120 @@ class AdminCentralController extends Controller
         return response()->json($s->cambiarEstadoRol($id, (bool) $data['activo'], $this->actor($request)));
     }
 
+
+
+    public function habilitarAccesoUsuario(int $id, Request $request, AdminCentralService $s)
+    {
+        $data = $request->validate(['password' => ['required','string','min:8','max:200']]);
+        return response()->json($s->habilitarAccesoUsuario($id, $data['password'], $this->actor($request)));
+    }
+
+    public function establecerRolPrincipal(int $id, string $codigo, Request $request, AdminCentralService $s)
+    {
+        return response()->json($s->establecerRolPrincipal($id, $codigo, $this->actor($request)));
+    }
+
+    public function permisosRol(int $id, AdminCentralService $s)
+    {
+        return response()->json($s->permisosRol($id));
+    }
+
+    public function guardarPermisosRol(int $id, Request $request, AdminCentralService $s)
+    {
+        $data = $request->validate([
+            'permisos' => ['required','array'],
+            'permisos.*' => ['string','max:140'],
+        ]);
+        return response()->json($s->actualizarPermisosRol($id, $data['permisos'], $this->actor($request)));
+    }
+
+    public function estudiantes(AdminCentralService $s)
+    {
+        return response()->json($s->estudiantes());
+    }
+
+    public function habilitarEstudiante(int $id, Request $request, AdminCentralService $s)
+    {
+        $data = $request->validate(['password' => ['required','string','min:8','max:200']]);
+        return response()->json($s->habilitarEstudiante($id, $data['password'], $this->actor($request)));
+    }
+
+    public function cambiarAccesoEstudiante(int $id, Request $request, AdminCentralService $s)
+    {
+        $data = $request->validate(['activo' => ['required','boolean']]);
+        return response()->json($s->cambiarAccesoEstudiante($id, (bool) $data['activo'], $this->actor($request)));
+    }
+
     public function programas(AdminCentralService $s) { return response()->json($s->programas()); }
     public function catalogoRequisitos(AdminCentralService $s) { return response()->json($s->catalogoRequisitos()); }
+
+    public function crearCatalogoRequisito(Request $request, AdminCentralService $s)
+    {
+        $data=$request->validate(['nombre'=>['required','string','max:180'],'descripcion'=>['nullable','string','max:2000']]);
+        return response()->json($s->crearCatalogoRequisito($data,$this->actor($request)),201);
+    }
+
+    public function actualizarCatalogoRequisito(int $id, Request $request, AdminCentralService $s)
+    {
+        $data=$request->validate([
+            'nombre'=>['sometimes','required','string','max:180'],
+            'descripcion'=>['sometimes','nullable','string','max:2000'],
+            'activo'=>['sometimes','boolean'],
+        ]);
+        return response()->json($s->actualizarCatalogoRequisito($id,$data,$this->actor($request)));
+    }
+
+    public function plantillasRequisitos(AdminCentralService $s) { return response()->json($s->plantillasRequisitos()); }
+    public function detallePlantillaRequisitos(int $id, AdminCentralService $s) { return response()->json($s->detallePlantillaRequisitos($id)); }
+
+    public function crearPlantillaRequisitos(Request $request, AdminCentralService $s)
+    {
+        $data=$this->validarPlantilla($request);
+        return response()->json($s->crearPlantillaRequisitos($data,$this->actor($request)),201);
+    }
+
+    public function actualizarPlantillaRequisitos(int $id, Request $request, AdminCentralService $s)
+    {
+        $data=$this->validarPlantilla($request,true);
+        return response()->json($s->actualizarPlantillaRequisitos($id,$data,$this->actor($request)));
+    }
+
+    public function duplicarPlantillaRequisitos(int $id, Request $request, AdminCentralService $s)
+    {
+        $data=$request->validate(['nombre'=>['required','string','max:180']]);
+        return response()->json($s->duplicarPlantillaRequisitos($id,$data['nombre'],$this->actor($request)),201);
+    }
+
+    public function asignarPlantillaRequisitos(int $id, Request $request, AdminCentralService $s)
+    {
+        $data=$request->validate(['programas'=>['required','array','min:1'],'programas.*'=>['integer']]);
+        return response()->json($s->asignarPlantillaRequisitos($id,$data['programas'],$this->actor($request)));
+    }
+
+    public function desasignarPlantillaPrograma(int $id, int $programa, Request $request, AdminCentralService $s)
+    {
+        return response()->json($s->desasignarPlantillaPrograma($id,$programa,$this->actor($request)));
+    }
+
+    private function validarPlantilla(Request $request, bool $update=false): array
+    {
+        $nameRule=$update ? ['sometimes','required','string','max:180'] : ['required','string','max:180'];
+        return $request->validate([
+            'nombre'=>$nameRule,
+            'descripcion'=>['nullable','string','max:2000'],
+            'activo'=>['sometimes','boolean'],
+            'sincronizar_programas'=>['sometimes','boolean'],
+            'requisitos'=>['sometimes','array'],
+            'requisitos.*.id_requisito'=>['required','integer'],
+            'requisitos.*.obligatorio'=>['sometimes','boolean'],
+            'requisitos.*.critico'=>['sometimes','boolean'],
+            'requisitos.*.requiere_archivo'=>['sometimes','boolean'],
+            'requisitos.*.formatos_permitidos'=>['nullable','string','max:120'],
+            'requisitos.*.instrucciones'=>['nullable','string','max:2000'],
+            'requisitos.*.requiere_revision'=>['sometimes','boolean'],
+            'requisitos.*.orden'=>['sometimes','integer','min:1','max:999'],
+        ]);
+    }
 
     public function agregarRequisito(int $id, Request $request, AdminCentralService $s)
     {
@@ -68,16 +181,27 @@ class AdminCentralController extends Controller
         return response()->json($s->actualizarRequisitoPrograma($id, $data, $this->actor($request)));
     }
 
-    public function reglas(AdminCentralService $s) { return response()->json($s->reglas()); }
+    public function reglas(AutomaticRuleService $s) { return response()->json($s->reglas()); }
 
-    public function guardarReglas(Request $request, AdminCentralService $s)
+    public function guardarReglas(Request $request, AutomaticRuleService $s)
     {
         $data = $request->validate([
-            'alerta_media_minutos' => ['required','integer','min:1'],
-            'alerta_alta_minutos' => ['required','integer','min:1'],
-            'alerta_critica_minutos' => ['required','integer','min:1'],
+            'reglas' => ['required','array','min:1'],
+            'reglas.*.codigo' => ['required','string','max:60'],
+            'reglas.*.activo' => ['required','boolean'],
+            'reglas.*.aviso_minutos' => ['required','integer','min:0'],
+            'reglas.*.alta_minutos' => ['nullable','integer','min:1'],
+            'reglas.*.critica_minutos' => ['nullable','integer','min:1'],
         ]);
-        return response()->json($s->actualizarReglas($data, $this->actor($request)));
+        return response()->json($s->actualizar($data['reglas'], $this->actor($request)));
+    }
+
+    public function ejecutarReglas(Request $request, AutomaticRuleService $s)
+    {
+        return response()->json([
+            'message' => 'Motor de reglas ejecutado correctamente.',
+            'resumen' => $s->ejecutar($this->actor($request), 'MANUAL_ADMIN'),
+        ]);
     }
 
     public function articulos(AdminCentralService $s) { return response()->json($s->articulos()); }

@@ -41,12 +41,9 @@ class AuthService
 
     public function resolverToken(?string $token): ?array
     {
-        if (!$token) {
-            return null;
-        }
+        if (!$token) return null;
 
         $hash = hash('sha256', $token);
-
         $sesion = DB::table('siao.sesiones_api as s')
             ->join('siao.credenciales_acceso as c', 'c.id_credencial', '=', 's.id_credencial')
             ->where('s.token_hash', $hash)
@@ -55,9 +52,7 @@ class AuthService
             ->select('s.id_sesion', 's.id_credencial', 'c.tipo_usuario', 'c.id_externo')
             ->first();
 
-        if (!$sesion) {
-            return null;
-        }
+        if (!$sesion) return null;
 
         DB::table('siao.sesiones_api')
             ->where('id_sesion', $sesion->id_sesion)
@@ -69,9 +64,7 @@ class AuthService
                 ->where('activo', true)
                 ->first();
 
-            if (!$usuario) {
-                return null;
-            }
+            if (!$usuario) return null;
 
             return [
                 'id_sesion' => (int) $sesion->id_sesion,
@@ -86,9 +79,7 @@ class AuthService
             ->where('id_estudiante', $sesion->id_externo)
             ->first();
 
-        if (!$estudiante) {
-            return null;
-        }
+        if (!$estudiante) return null;
 
         return [
             'id_sesion' => (int) $sesion->id_sesion,
@@ -101,13 +92,8 @@ class AuthService
 
     public function logout(?string $token): void
     {
-        if (!$token) {
-            return;
-        }
-
-        DB::table('siao.sesiones_api')
-            ->where('token_hash', hash('sha256', $token))
-            ->delete();
+        if (!$token) return;
+        DB::table('siao.sesiones_api')->where('token_hash', hash('sha256', $token))->delete();
     }
 
     private function credencial(string $tipo, int $idExterno): ?object
@@ -124,11 +110,9 @@ class AuthService
         DB::table('siao.sesiones_api')->where('expira_en', '<', now())->delete();
 
         $token = Str::random(80);
-        $tokenHash = hash('sha256', $token);
-
         DB::table('siao.sesiones_api')->insert([
             'id_credencial' => $credencial->id_credencial,
-            'token_hash' => $tokenHash,
+            'token_hash' => hash('sha256', $token),
             'expira_en' => now()->addHours(12),
             'creada_en' => now(),
             'ultima_actividad' => now(),
@@ -141,6 +125,18 @@ class AuthService
         return ['token' => $token, 'user' => $user];
     }
 
+    private function permisosRol(int $rolId): array
+    {
+        return DB::table('siao.rol_permisos as rp')
+            ->join('siao.permisos as p', 'p.id_permiso', '=', 'rp.id_permiso')
+            ->where('rp.id_rol', $rolId)
+            ->where('rp.activo', true)
+            ->where('p.activo', true)
+            ->orderBy('p.codigo')
+            ->pluck('p.codigo')
+            ->values()->all();
+    }
+
     private function contextoUsuario(object $usuario): array
     {
         $roles = DB::table('siao.accesos_siao as a')
@@ -148,17 +144,15 @@ class AuthService
             ->where('a.id_usuario_externo', $usuario->id_usuario)
             ->where('a.activo', true)
             ->where('r.activo', true)
+            ->where('r.codigo', '<>', 'ESTUDIANTE')
             ->orderByDesc('a.es_principal')
             ->orderBy('r.nombre')
-            ->get([
-                'r.codigo as code',
-                'r.nombre as name',
-                'a.es_principal as is_primary',
-            ])
+            ->get(['r.id_rol', 'r.codigo as code', 'r.nombre as name', 'a.es_principal as is_primary'])
             ->map(fn ($r) => [
                 'code' => $r->code,
                 'name' => $r->name,
                 'is_primary' => (bool) $r->is_primary,
+                'permissions' => $this->permisosRol((int) $r->id_rol),
             ])->values()->all();
 
         if (!$roles) {
@@ -202,6 +196,9 @@ class AuthService
             'name' => $inscripcion->sede_nombre,
         ]] : [];
 
+        $rol = DB::table('siao.roles')->where('codigo', 'ESTUDIANTE')->first();
+        $permissions = $rol ? $this->permisosRol((int) $rol->id_rol) : [];
+
         return [
             'id_externo' => (int) $estudiante->id_estudiante,
             'tipo' => 'ESTUDIANTE',
@@ -212,6 +209,7 @@ class AuthService
                 'code' => 'ESTUDIANTE',
                 'name' => 'Portal Estudiante',
                 'is_primary' => true,
+                'permissions' => $permissions,
             ]],
             'sedes' => $sedes,
             'active_role' => 'ESTUDIANTE',

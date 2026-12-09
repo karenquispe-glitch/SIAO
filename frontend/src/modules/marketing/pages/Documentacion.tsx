@@ -1,6 +1,7 @@
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { useSession } from '../../../core/session/SessionContext';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import { getMisInscripciones } from '../services/marketing.service';
 import { enviarARevision, getDocumentos, subirDocumento } from '../services/documentos.service';
@@ -8,6 +9,7 @@ import type { DocumentoDetalle, InscripcionResumen, OrigenRegistro } from '../..
 import '../marketing.css';
 
 export default function Documentacion() {
+  const { can } = useSession();
   const [params, setParams] = useSearchParams();
   const origen = (params.get('origen') as OrigenRegistro | null);
   const id = Number(params.get('id') || 0);
@@ -113,9 +115,9 @@ export default function Documentacion() {
             <div className="mk-actions-inline">
               <button className="btn" onClick={() => setParams({})}>Cambiar inscripción</button>
               <Link className="btn" to="/marketing/inscripciones">Volver a Mis Inscripciones</Link>
-              <button className="btn btn-primary" onClick={enviar} disabled={enviando || docs.length === 0}>
+              {can('marketing.documentos.enviar_revision') && <button className="btn btn-primary" onClick={enviar} disabled={enviando || docs.length === 0}>
                 {enviando ? 'Enviando...' : 'Enviar a Admisiones'}
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -145,7 +147,7 @@ export default function Documentacion() {
                     <td>{d.nombre_archivo ?? '-'}</td>
                     <td>{d.observacion ?? '-'}</td>
                     <td>
-                      {d.requiere_archivo !== false && (
+                      {can('marketing.documentos.subir') && d.requiere_archivo !== false && (
                         <label className="btn mk-upload-btn">
                           {subiendo === d.id_requisito_programa
                             ? 'Subiendo...'

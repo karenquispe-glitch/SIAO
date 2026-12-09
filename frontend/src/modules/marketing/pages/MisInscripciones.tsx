@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { useSession } from '../../../core/session/SessionContext';
 import { Loading } from '../../../shared/components/Loading';
 import { ErrorMessage } from '../../../shared/components/ErrorMessage';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
@@ -10,6 +11,7 @@ import type { InscripcionResumen, OrigenRegistro } from '../../../shared/types/d
 import '../marketing.css';
 
 export default function MisInscripciones() {
+  const { can } = useSession();
   const [data, setData] = useState<InscripcionResumen[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -34,9 +36,9 @@ export default function MisInscripciones() {
         subtitle="Inscripciones gestionadas por tu usuario, con procedencia, canal, documentación y accesos."
       />
 
-      <div className="mk-toolbar">
+      {can('marketing.inscripciones.registrar') && <div className="mk-toolbar">
         <Link className="btn btn-primary" to="/marketing/registrar-inscripcion">+ Registrar inscripción</Link>
-      </div>
+      </div>}
 
       {error && <ErrorMessage message={error} />}
 
@@ -78,18 +80,18 @@ export default function MisInscripciones() {
                   <td><StatusBadge value={i.estado_credenciales} /></td>
                   <td>
                     <div className="mk-actions-inline">
-                      <Link
+                      {can('marketing.documentos.ver') && <Link
                         className="btn"
                         to={`/marketing/documentacion?origen=${origen}&id=${i.id_inscripcion}`}
                       >
                         Ver documentación
-                      </Link>
+                      </Link>}
 
-                      <Link className="btn" to="/seguimientos">
-                        Registrar seguimiento
-                      </Link>
+                      {can('seguimientos.ver') && <Link className="btn" to="/seguimientos">
+                        Seguimientos
+                      </Link>}
 
-                      {puedeSolicitarAcceso && (
+                      {can('credenciales.solicitar') && puedeSolicitarAcceso && (
                         <button
                           className="btn btn-primary"
                           onClick={() => solicitarCredenciales(i.id_inscripcion).then(load).catch((e) => setError(e.message))}

@@ -12,15 +12,13 @@ class RequireRole
     public function handle(Request $request, Closure $next, string $role): Response
     {
         $context = $request->attributes->get('siao_auth');
+        if (!$context) return response()->json(['message' => 'No autenticado.'], 401);
 
-        if (!$context) {
-            return response()->json(['message' => 'No autenticado.'], 401);
-        }
+        $role = strtoupper($role);
+        $headerRole = strtoupper((string) $request->header('X-SIAO-Role'));
 
         if ($context['tipo_usuario'] === 'ESTUDIANTE') {
-            if ($role !== 'ESTUDIANTE') {
-                return response()->json(['message' => 'No autorizado para este módulo.'], 403);
-            }
+            if ($role !== 'ESTUDIANTE') return response()->json(['message' => 'No autorizado para este módulo.'], 403);
             return $next($request);
         }
 
@@ -32,8 +30,11 @@ class RequireRole
             ->where('r.codigo', $role)
             ->exists();
 
-        if (!$tieneRol) {
-            return response()->json(['message' => 'No autorizado para este módulo.'], 403);
+        if (!$tieneRol) return response()->json(['message' => 'No autorizado para este módulo.'], 403);
+
+        // Si el frontend informó un rol activo, debe coincidir con el módulo usado.
+        if ($headerRole && $headerRole !== $role) {
+            return response()->json(['message' => 'Cambia al rol correspondiente antes de usar este módulo.'], 403);
         }
 
         return $next($request);

@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import LoginPage from './core/auth/LoginPage';
-import { ProtectedRoute, RoleGuard } from './core/auth/ProtectedRoute';
+import { PermissionGuard, ProtectedRoute, RoleGuard } from './core/auth/ProtectedRoute';
 
 import AdminInicio from './modules/admin/pages/Inicio';
 import AdminUsuariosAccesos from './modules/admin/pages/UsuariosAccesos';
@@ -56,86 +56,84 @@ import EstudianteMisDocumentos from './modules/portal/pages/MisDocumentos';
 import EstudianteMisAccesos from './modules/portal/pages/MisAccesos';
 import EstudianteAvisos from './modules/portal/pages/Avisos';
 
+
 export default function App() {
   return <Routes>
     <Route path="/login" element={<LoginPage />} />
-
     <Route element={<ProtectedRoute />}>
       <Route element={<MainLayout />}>
         <Route element={<RoleGuard allowed={['ADMIN','MARKETING','ADMISIONES','GERENCIA','COORDINACION','CONTABILIDAD','SISTEMAS']} />}>
-          <Route path="/seguimientos" element={<Seguimientos />} />
+          <Route element={<PermissionGuard permission="seguimientos.ver"/>}><Route path="/seguimientos" element={<Seguimientos />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['ADMIN']} />}>
-          <Route path="/admin/inicio" element={<AdminInicio />} />
-          <Route path="/admin/usuarios" element={<AdminUsuariosAccesos />} />
-          <Route path="/admin/roles" element={<AdminRoles />} />
-          <Route path="/admin/programas-requisitos" element={<AdminProgramasRequisitos />} />
-          <Route path="/admin/credenciales" element={<AdminSolicitudesCredenciales />} />
-          <Route path="/admin/reglas" element={<AdminReglasAutomaticas />} />
-          <Route path="/admin/base-conocimiento" element={<AdminBaseConocimiento />} />
-          <Route path="/admin/integraciones" element={<AdminIntegraciones />} />
-          <Route path="/admin/auditoria" element={<AdminAuditoria />} />
-          <Route path="/admin/configuracion" element={<AdminConfiguracion />} />
+          <Route element={<PermissionGuard permission="admin.inicio.ver"/>}><Route path="/admin/inicio" element={<AdminInicio />} /></Route>
+          <Route element={<PermissionGuard permission="usuarios.ver"/>}><Route path="/admin/usuarios" element={<AdminUsuariosAccesos />} /></Route>
+          <Route element={<PermissionGuard permission="roles.ver"/>}><Route path="/admin/roles" element={<AdminRoles />} /></Route>
+          <Route element={<PermissionGuard permission="programas.ver"/>}><Route path="/admin/programas-requisitos" element={<AdminProgramasRequisitos />} /></Route>
+          <Route element={<PermissionGuard permission="credenciales.ver"/>}><Route path="/admin/credenciales" element={<AdminSolicitudesCredenciales />} /></Route>
+          <Route element={<PermissionGuard permission="reglas.ver"/>}><Route path="/admin/reglas" element={<AdminReglasAutomaticas />} /></Route>
+          <Route element={<PermissionGuard permission="base_conocimiento.ver"/>}><Route path="/admin/base-conocimiento" element={<AdminBaseConocimiento />} /></Route>
+          <Route element={<PermissionGuard permission="integraciones.ver"/>}><Route path="/admin/integraciones" element={<AdminIntegraciones />} /></Route>
+          <Route element={<PermissionGuard permission="auditoria.ver"/>}><Route path="/admin/auditoria" element={<AdminAuditoria />} /></Route>
+          <Route element={<PermissionGuard permission="configuracion.ver"/>}><Route path="/admin/configuracion" element={<AdminConfiguracion />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['MARKETING']} />}>
-          <Route path="/marketing/inicio" element={<MarketingInicio />} />
-          <Route path="/marketing/inscripciones" element={<MarketingMisInscripciones />} />
-          <Route path="/marketing/registrar-inscripcion" element={<MarketingRegistrarInscripcion />} />
-          <Route path="/marketing/documentacion" element={<MarketingDocumentacion />} />
-          <Route path="/marketing/resultados-admisiones" element={<MarketingResultadosAdmisiones />} />
-          <Route path="/marketing/resultados" element={<MarketingMisResultados />} />
+          <Route element={<PermissionGuard permission="marketing.inicio.ver"/>}><Route path="/marketing/inicio" element={<MarketingInicio />} /></Route>
+          <Route element={<PermissionGuard permission="marketing.inscripciones.ver"/>}><Route path="/marketing/inscripciones" element={<MarketingMisInscripciones />} /></Route>
+          <Route element={<PermissionGuard permission="marketing.inscripciones.registrar"/>}><Route path="/marketing/registrar-inscripcion" element={<MarketingRegistrarInscripcion />} /></Route>
+          <Route element={<PermissionGuard permission="marketing.documentos.ver"/>}><Route path="/marketing/documentacion" element={<MarketingDocumentacion />} /></Route>
+          <Route element={<PermissionGuard permission="marketing.resultados.ver"/>}><Route path="/marketing/resultados-admisiones" element={<MarketingResultadosAdmisiones />} /><Route path="/marketing/resultados" element={<MarketingMisResultados />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['ADMISIONES']} />}>
-          <Route path="/admisiones/inicio" element={<AdmisionesInicio />} />
-          <Route path="/admisiones/revision" element={<AdmisionesRevisionInscripciones />} />
-          <Route path="/admisiones/expediente" element={<AdmisionesExpediente360 />} />
-          <Route path="/admisiones/documentos" element={<AdmisionesDocumentos />} />
-          <Route path="/admisiones/alertas" element={<AdmisionesAlertas />} />
+          <Route element={<PermissionGuard permission="admisiones.inicio.ver"/>}><Route path="/admisiones/inicio" element={<AdmisionesInicio />} /></Route>
+          <Route element={<PermissionGuard permission="admisiones.revision.ver"/>}><Route path="/admisiones/revision" element={<AdmisionesRevisionInscripciones />} /></Route>
+          <Route element={<PermissionGuard permission="admisiones.expediente.ver"/>}><Route path="/admisiones/expediente" element={<AdmisionesExpediente360 />} /></Route>
+          <Route element={<PermissionGuard permission="admisiones.documentos.ver"/>}><Route path="/admisiones/documentos" element={<AdmisionesDocumentos />} /></Route>
+          <Route element={<PermissionGuard permission="admisiones.alertas.ver"/>}><Route path="/admisiones/alertas" element={<AdmisionesAlertas />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['GERENCIA']} />}>
-          <Route path="/gerencia/inicio" element={<GerenciaInicioEjecutivo />} />
-          <Route path="/gerencia/indicadores" element={<GerenciaIndicadores />} />
-          <Route path="/gerencia/cuellos-botella" element={<GerenciaCuellosBotella />} />
-          <Route path="/gerencia/alertas" element={<GerenciaAlertasEstrategicas />} />
-          <Route path="/gerencia/riesgos" element={<GerenciaRiesgos />} />
+          <Route element={<PermissionGuard permission="gerencia.inicio.ver"/>}><Route path="/gerencia/inicio" element={<GerenciaInicioEjecutivo />} /></Route>
+          <Route element={<PermissionGuard permission="gerencia.indicadores.ver"/>}><Route path="/gerencia/indicadores" element={<GerenciaIndicadores />} /></Route>
+          <Route element={<PermissionGuard permission="gerencia.cuellos.ver"/>}><Route path="/gerencia/cuellos-botella" element={<GerenciaCuellosBotella />} /></Route>
+          <Route element={<PermissionGuard permission="gerencia.alertas.ver"/>}><Route path="/gerencia/alertas" element={<GerenciaAlertasEstrategicas />} /></Route>
+          <Route element={<PermissionGuard permission="gerencia.riesgos.ver"/>}><Route path="/gerencia/riesgos" element={<GerenciaRiesgos />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['COORDINACION']} />}>
-          <Route path="/coordinacion/inicio" element={<CoordinacionInicioAcademico />} />
-          <Route path="/coordinacion/programas-modulos" element={<CoordinacionProgramasModulos />} />
-          <Route path="/coordinacion/radar" element={<CoordinacionRadarProgramas />} />
-          <Route path="/coordinacion/control" element={<CoordinacionControlAcademico />} />
-          <Route path="/coordinacion/incidencias" element={<CoordinacionIncidencias />} />
-          <Route path="/coordinacion/alertas" element={<CoordinacionAlertas />} />
+          <Route element={<PermissionGuard permission="coordinacion.inicio.ver"/>}><Route path="/coordinacion/inicio" element={<CoordinacionInicioAcademico />} /></Route>
+          <Route element={<PermissionGuard permission="coordinacion.programas.ver"/>}><Route path="/coordinacion/programas-modulos" element={<CoordinacionProgramasModulos />} /></Route>
+          <Route element={<PermissionGuard permission="coordinacion.radar.ver"/>}><Route path="/coordinacion/radar" element={<CoordinacionRadarProgramas />} /></Route>
+          <Route element={<PermissionGuard permission="coordinacion.control.ver"/>}><Route path="/coordinacion/control" element={<CoordinacionControlAcademico />} /></Route>
+          <Route element={<PermissionGuard permission="coordinacion.incidencias.ver"/>}><Route path="/coordinacion/incidencias" element={<CoordinacionIncidencias />} /></Route>
+          <Route element={<PermissionGuard permission="coordinacion.alertas.ver"/>}><Route path="/coordinacion/alertas" element={<CoordinacionAlertas />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['CONTABILIDAD']} />}>
-          <Route path="/contabilidad/inicio" element={<ContabilidadInicioFinanciero />} />
-          <Route path="/contabilidad/estado" element={<ContabilidadEstadoFinanciero />} />
-          <Route path="/contabilidad/alertas" element={<ContabilidadAlertasFinancieras />} />
-          <Route path="/contabilidad/casos" element={<ContabilidadCasosPorRevisar />} />
-          <Route path="/contabilidad/riesgo" element={<ContabilidadRiesgoFinanciero />} />
+          <Route element={<PermissionGuard permission="contabilidad.inicio.ver"/>}><Route path="/contabilidad/inicio" element={<ContabilidadInicioFinanciero />} /></Route>
+          <Route element={<PermissionGuard permission="contabilidad.estado.ver"/>}><Route path="/contabilidad/estado" element={<ContabilidadEstadoFinanciero />} /></Route>
+          <Route element={<PermissionGuard permission="contabilidad.alertas.ver"/>}><Route path="/contabilidad/alertas" element={<ContabilidadAlertasFinancieras />} /></Route>
+          <Route element={<PermissionGuard permission="contabilidad.casos.ver"/>}><Route path="/contabilidad/casos" element={<ContabilidadCasosPorRevisar />} /></Route>
+          <Route element={<PermissionGuard permission="contabilidad.riesgo.ver"/>}><Route path="/contabilidad/riesgo" element={<ContabilidadRiesgoFinanciero />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['SISTEMAS']} />}>
-          <Route path="/sistemas/inicio" element={<SistemasInicio />} />
-          <Route path="/sistemas/credenciales" element={<SistemasCredenciales />} />
+          <Route element={<PermissionGuard permission="sistemas.inicio.ver"/>}><Route path="/sistemas/inicio" element={<SistemasInicio />} /></Route>
+          <Route element={<PermissionGuard permission="sistemas.credenciales.ver"/>}><Route path="/sistemas/credenciales" element={<SistemasCredenciales />} /></Route>
         </Route>
 
         <Route element={<RoleGuard allowed={['ESTUDIANTE']} />}>
-          <Route path="/portal/inicio" element={<EstudianteInicio />} />
-          <Route path="/portal/inscripcion" element={<EstudianteMiInscripcion />} />
-          <Route path="/portal/documentos" element={<EstudianteMisDocumentos />} />
-          <Route path="/portal/accesos" element={<EstudianteMisAccesos />} />
-          <Route path="/portal/avisos" element={<EstudianteAvisos />} />
+          <Route element={<PermissionGuard permission="portal.inicio.ver"/>}><Route path="/portal/inicio" element={<EstudianteInicio />} /></Route>
+          <Route element={<PermissionGuard permission="portal.inscripcion.ver"/>}><Route path="/portal/inscripcion" element={<EstudianteMiInscripcion />} /></Route>
+          <Route element={<PermissionGuard permission="portal.documentos.ver"/>}><Route path="/portal/documentos" element={<EstudianteMisDocumentos />} /></Route>
+          <Route element={<PermissionGuard permission="portal.accesos.ver"/>}><Route path="/portal/accesos" element={<EstudianteMisAccesos />} /></Route>
+          <Route element={<PermissionGuard permission="portal.avisos.ver"/>}><Route path="/portal/avisos" element={<EstudianteAvisos />} /></Route>
         </Route>
       </Route>
     </Route>
-
     <Route path="/" element={<Navigate to="/login" replace />} />
     <Route path="*" element={<Navigate to="/login" replace />} />
   </Routes>;

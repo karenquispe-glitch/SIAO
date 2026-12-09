@@ -31,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(setUser)
       .catch(() => {
         localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem('siao_active_role');
         setToken(null);
         setUser(null);
       })
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     if (token) await logoutRequest(token).catch(() => undefined);
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('siao_active_role');
     setToken(null);
     setUser(null);
   };

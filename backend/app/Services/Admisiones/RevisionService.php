@@ -172,7 +172,7 @@ SQL, [$valor, $registro->id_programa_externo]);
         $completos = (int) DB::table('siao.registros_marketing')->where('estado_documental', 'COMPLETA')->count();
         $alertas = (int) DB::table('siao.alertas')
             ->where('estado', 'ACTIVA')
-            ->whereIn('tipo', ['REVISION_PENDIENTE', 'DOCUMENTO_OBSERVADO', 'EXPEDIENTE_INCOMPLETO'])
+            ->whereIn('tipo', ['REVISION_PENDIENTE', 'DOCUMENTO_OBSERVADO', 'EXPEDIENTE_INCOMPLETO', 'AUTO_EXPEDIENTE_DETENIDO'])
             ->count();
 
         return [
@@ -252,7 +252,7 @@ LEFT JOIN externo.inscripciones i ON i.id_inscripcion = rm.id_inscripcion_extern
 LEFT JOIN externo.estudiantes e ON e.id_estudiante = COALESCE(i.id_estudiante, rm.id_estudiante_externo)
 LEFT JOIN externo.programas p ON p.id_programa = COALESCE(a.id_programa_externo, rm.id_programa_externo)
 WHERE a.estado = 'ACTIVA'
-  AND a.tipo IN ('REVISION_PENDIENTE', 'DOCUMENTO_OBSERVADO', 'EXPEDIENTE_INCOMPLETO')
+  AND a.tipo IN ('REVISION_PENDIENTE', 'DOCUMENTO_OBSERVADO', 'EXPEDIENTE_INCOMPLETO', 'AUTO_EXPEDIENTE_DETENIDO')
 ORDER BY
     CASE a.severidad WHEN 'CRITICA' THEN 1 WHEN 'ALTA' THEN 2 WHEN 'MEDIA' THEN 3 ELSE 4 END,
     a.creada_en DESC

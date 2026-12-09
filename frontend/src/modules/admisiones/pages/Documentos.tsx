@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { useSession } from '../../../core/session/SessionContext';
 import { descargarArchivoDocumento, getDocumentosAdmisiones, verArchivoDocumento, type DocumentoGlobal } from '../services/admisiones.service';
 import '../admisiones.css';
 
 export default function Documentos() {
+  const { can } = useSession();
   const [rows, setRows] = useState<DocumentoGlobal[]>([]);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -31,7 +33,7 @@ export default function Documentos() {
     <div className="table-wrap"><table className="table"><thead><tr><th>Persona</th><th>Programa</th><th>Requisito</th><th>Archivo</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
       {rows.map(r => <tr key={r.id_documento}><td><strong>{r.estudiante}</strong></td><td>{r.programa}</td><td>{r.requisito}</td><td>{r.nombre_archivo || '—'}</td><td><span className={`adm-badge ${r.estado === 'VALIDADO' ? 'ok' : r.estado === 'OBSERVADO' ? 'danger' : 'warn'}`}>{r.estado}</span></td><td><div className="adm-table-actions">
         {r.id_version && <button className="adm-btn secondary" onClick={() => ver(r)}>Ver archivo</button>}
-        {r.id_version && <button className="adm-btn secondary" onClick={() => descargar(r)}>Descargar</button>}
+        {r.id_version && can('admisiones.documentos.descargar') && <button className="adm-btn secondary" onClick={() => descargar(r)}>Descargar</button>}
         <button className="adm-btn" onClick={() => abrir(r.id_registro_marketing)}>Ver expediente</button>
       </div></td></tr>)}
       {!rows.length && !error && <tr><td colSpan={6}>No hay documentos para mostrar.</td></tr>}

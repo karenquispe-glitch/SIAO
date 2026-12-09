@@ -12,8 +12,21 @@ export function ProtectedRoute() {
 }
 
 export function RoleGuard({ allowed }: { allowed: RoleCode[] }) {
-  const { role } = useSession();
+  const { role, permissions } = useSession();
   if (!role) return <Navigate to="/login" replace />;
-  if (!allowed.includes(role)) return <Navigate to={menus[role][0].path} replace />;
+  if (!allowed.includes(role)) {
+    const first=menus[role].find(i=>!i.permission||permissions.includes(i.permission));
+    return <Navigate to={first?.path ?? '/login'} replace />;
+  }
+  return <Outlet />;
+}
+
+export function PermissionGuard({ permission }: { permission: string }) {
+  const { role, permissions } = useSession();
+  if (!role) return <Navigate to="/login" replace />;
+  if (!permissions.includes(permission)) {
+    const first=menus[role].find(i=>!i.permission||permissions.includes(i.permission));
+    return <Navigate to={first?.path ?? '/login'} replace />;
+  }
   return <Outlet />;
 }

@@ -2,6 +2,13 @@ import { FormEvent, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { menus } from '../navigation/menu.config';
+import type { AuthUser } from './auth.types';
+
+function firstAllowedPath(user: AuthUser) {
+  const role = user.active_role;
+  const permissions = user.roles.find(r => r.code === role)?.permissions ?? [];
+  return menus[role].find(item => !item.permission || permissions.includes(item.permission))?.path ?? '/login';
+}
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -11,7 +18,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (user) return <Navigate to={menus[user.active_role][0].path} replace />;
+  if (user) return <Navigate to={firstAllowedPath(user)} replace />;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -19,7 +26,8 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const loggedUser = await login(email, password);
-      navigate(menus[loggedUser.active_role][0].path, { replace: true });
+      localStorage.setItem('siao_active_role', loggedUser.active_role);
+      navigate(firstAllowedPath(loggedUser), { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión.');
     } finally {
@@ -46,25 +54,11 @@ export default function LoginPage() {
             <p>Ingresa con las credenciales asignadas a tu usuario.</p>
           </div>
 
-          <label>
-            Correo
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required />
-          </label>
-
-          <label>
-            Contraseña
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-          </label>
-
+          <label>Correo<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+          <label>Contraseña<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
           {error && <div className="login-error">{error}</div>}
-
-          <button className="login-submit" disabled={loading}>
-            {loading ? 'Ingresando...' : 'Iniciar sesión'}
-          </button>
-
-          <div className="demo-help">
-            <strong>Demo local:</strong> marketing@siao.demo · Demo123!
-          </div>
+          <button className="login-submit" disabled={loading}>{loading ? 'Ingresando...' : 'Iniciar sesión'}</button>
+          <div className="demo-help"><strong>Demo local:</strong> marketing@siao.demo · Demo123!</div>
         </form>
       </section>
     </div>

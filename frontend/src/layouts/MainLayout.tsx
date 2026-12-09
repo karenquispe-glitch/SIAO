@@ -7,18 +7,23 @@ import { useAuth } from '../core/auth/AuthContext';
 
 export function MainLayout() {
   const { user, logout } = useAuth();
-  const { role, setRole, sedeId, setSedeId, rolesDisponibles, sedesDisponibles } = useSession();
+  const { role, setRole, sedeId, setSedeId, rolesDisponibles, sedesDisponibles, permissions } = useSession();
   const navigate = useNavigate();
 
   if (!user || !role) return null;
 
+  const menuActual = menus[role].filter(item => !item.permission || permissions.includes(item.permission));
+
   const changeRole = (nextRole: RoleCode) => {
     setRole(nextRole);
-    navigate(menus[nextRole][0].path);
+    const nextPermissions = rolesDisponibles.find(r => r.code === nextRole)?.permissions ?? [];
+    const first = menus[nextRole].find(item => !item.permission || nextPermissions.includes(item.permission));
+    navigate(first?.path ?? '/');
   };
 
   const cerrarSesion = async () => {
     await logout();
+    localStorage.removeItem('siao_active_role');
     navigate('/login', { replace: true });
   };
 
@@ -49,13 +54,14 @@ export function MainLayout() {
         )}
 
         <nav className="nav">
-          {menus[role].map(item => (
+          {menuActual.map(item => (
             <NavLink key={item.path} to={item.path} className={({ isActive }) => isActive ? 'active' : ''}>
               {item.label}
             </NavLink>
           ))}
         </nav>
 
+        {menuActual.length === 0 && <div className="single-role"><small>Este rol no tiene módulos habilitados.</small></div>}
         <button className="logout-button" onClick={cerrarSesion}>Cerrar sesión</button>
       </aside>
 

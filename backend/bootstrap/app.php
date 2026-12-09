@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ApiTokenAuth;
 use App\Http\Middleware\RequireRole;
+use App\Http\Middleware\RequirePermission;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'siao.auth' => ApiTokenAuth::class,
             'siao.role' => RequireRole::class,
+            'siao.permission' => RequirePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

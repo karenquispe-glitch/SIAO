@@ -1,20 +1,15 @@
 <?php
-
 use App\Http\Controllers\Marketing\CredencialController;
 use App\Http\Controllers\Marketing\DocumentoController;
 use App\Http\Controllers\Marketing\InscripcionController;
 use Illuminate\Support\Facades\Route;
-
-Route::prefix('marketing')->middleware(['siao.auth', 'siao.role:MARKETING'])->group(function () {
-    Route::get('/catalogos', [InscripcionController::class, 'catalogos']);
-    Route::get('/inscripciones', [InscripcionController::class, 'index']);
-    Route::post('/inscripciones', [InscripcionController::class, 'store']);
-    Route::get('/resultados', [InscripcionController::class, 'resultados']);
-
-    Route::get('/registros/{origen}/{id}/documentos', [DocumentoController::class, 'index']);
-    Route::post('/registros/{origen}/{id}/documentos/{requisitoId}', [DocumentoController::class, 'upload']);
-    Route::post('/registros/{origen}/{id}/enviar-revision', [DocumentoController::class, 'enviarRevision']);
-
-    // Se conserva la ruta de credenciales para inscripciones oficiales.
-    Route::post('/inscripciones/{id}/credenciales', [CredencialController::class, 'store']);
+Route::prefix('marketing')->middleware(['siao.auth','siao.role:MARKETING'])->group(function(){
+ Route::get('/catalogos',[InscripcionController::class,'catalogos'])->middleware('siao.permission:marketing.inscripciones.registrar');
+ Route::get('/inscripciones',[InscripcionController::class,'index'])->middleware('siao.permission:marketing.inscripciones.ver');
+ Route::post('/inscripciones',[InscripcionController::class,'store'])->middleware('siao.permission:marketing.inscripciones.registrar');
+ Route::get('/resultados',[InscripcionController::class,'resultados'])->middleware('siao.permission:marketing.resultados.ver');
+ Route::get('/registros/{origen}/{id}/documentos',[DocumentoController::class,'index'])->middleware('siao.permission:marketing.documentos.ver');
+ Route::post('/registros/{origen}/{id}/documentos/{requisitoId}',[DocumentoController::class,'upload'])->middleware('siao.permission:marketing.documentos.subir');
+ Route::post('/registros/{origen}/{id}/enviar-revision',[DocumentoController::class,'enviarRevision'])->middleware('siao.permission:marketing.documentos.enviar_revision');
+ Route::post('/inscripciones/{id}/credenciales',[CredencialController::class,'store'])->middleware('siao.permission:credenciales.solicitar');
 });

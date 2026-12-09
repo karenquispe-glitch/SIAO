@@ -4,6 +4,7 @@ export interface AuthRole {
   code: RoleCode;
   name: string;
   is_primary: boolean;
+  permissions: string[];
 }
 
 export interface AuthSede {

@@ -157,10 +157,9 @@ SELECT
         ELSE rm.estado_documental
     END AS estado_operativo,
     COALESCE(g.prioridad, 'NORMAL') AS prioridad,
-    COALESCE(
-        sc.estado,
-        CASE WHEN rm.id_inscripcion_externa IS NULL THEN 'NO_HABILITADO' ELSE 'NO_SOLICITADO' END
-    ) AS estado_credenciales,
+    COALESCE(sc.estado, 'NO_SOLICITADO') AS estado_credenciales,
+    sc.motivo_rechazo AS motivo_rechazo_credenciales,
+    sc.fecha_rechazo AS fecha_rechazo_credenciales,
     rm.procedencia,
     rm.canal,
     rm.estado_vinculacion,
@@ -176,8 +175,14 @@ LEFT JOIN externo.pagos_resumen pr
     ON pr.id_inscripcion = rm.id_inscripcion_externa
 LEFT JOIN siao.gestion_inscripciones g
     ON g.id_inscripcion_externa = rm.id_inscripcion_externa
-LEFT JOIN siao.solicitudes_credenciales sc
-    ON sc.id_inscripcion_externa = rm.id_inscripcion_externa
+LEFT JOIN LATERAL (
+    SELECT sc1.*
+    FROM siao.solicitudes_credenciales sc1
+    WHERE sc1.id_inscripcion_externa = rm.id_inscripcion_externa
+       OR sc1.id_registro_marketing = rm.id_registro
+    ORDER BY sc1.fecha_solicitud DESC, sc1.id_solicitud DESC
+    LIMIT 1
+) sc ON TRUE
 WHERE rm.id_usuario_marketing_externo = ?
 ORDER BY rm.fecha_registro DESC, rm.id_registro DESC
 SQL, [$usuarioId]);

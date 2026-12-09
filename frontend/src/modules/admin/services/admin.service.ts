@@ -43,6 +43,7 @@ export const actualizarRequisitoPrograma=(id:number,data:Record<string,unknown>)
 
 export const getSolicitudes=()=>api<SolicitudCredencial[]>('/admin/credenciales');
 export const marcarEnviada=(id:number)=>api(`/admin/credenciales/${id}/enviar`,{method:'POST'});
+export const rechazarSolicitudCredencial=(id:number,motivo:string)=>api(`/admin/credenciales/${id}/rechazar`,{method:'POST',body:JSON.stringify({motivo})});
 export const getReglas=()=>api<ReglaAutomatica[]>('/admin/reglas');
 export const guardarReglas=(reglas:ReglaAutomatica[])=>api<{message:string}>('/admin/reglas',{method:'PUT',body:JSON.stringify({reglas})});
 export const ejecutarReglas=()=>api<{message:string;resumen:Record<string,number>}>('/admin/reglas/ejecutar',{method:'POST'});

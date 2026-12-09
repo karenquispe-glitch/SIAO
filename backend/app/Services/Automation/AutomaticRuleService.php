@@ -113,11 +113,17 @@ SQL);
 
     private function procesarCredenciales(array $regla,array &$resumen): int
     {
-        $rows=DB::table('siao.solicitudes_credenciales as s')->join('externo.inscripciones as i','i.id_inscripcion','=','s.id_inscripcion_externa')
-            ->where('s.estado','PENDIENTE')->where('s.fecha_solicitud','<=',now()->subMinutes((int)$regla['aviso_minutos']))
-            ->get(['s.id_solicitud','s.id_inscripcion_externa','s.fecha_solicitud','i.id_programa']);$activos=[];
+        $rows=DB::select(<<<'SQL'
+SELECT s.id_solicitud,s.id_inscripcion_externa,s.id_registro_marketing,s.fecha_solicitud,
+       COALESCE(i.id_programa,rm.id_programa_externo) AS id_programa
+FROM siao.solicitudes_credenciales s
+LEFT JOIN externo.inscripciones i ON i.id_inscripcion=s.id_inscripcion_externa
+LEFT JOIN siao.registros_marketing rm ON rm.id_registro=s.id_registro_marketing
+WHERE UPPER(s.estado)='PENDIENTE'
+  AND s.fecha_solicitud <= ?
+SQL, [now()->subMinutes((int)$regla['aviso_minutos'])]);$activos=[];
         foreach($rows as $r){$activos[]=(string)$r->id_solicitud;$min=$this->minutosDesde($r->fecha_solicitud);$etapa=$this->etapa($min,$regla);
-            $this->registrarAlerta($regla,'SOLICITUD_CREDENCIAL',(string)$r->id_solicitud,$etapa,'Solicitud de credenciales pendiente',"La solicitud de accesos lleva {$this->duracion($min)} sin ser marcada como enviada.",(int)$r->id_inscripcion_externa,null,(int)$r->id_programa,null,'SISTEMAS',$resumen);}
+            $this->registrarAlerta($regla,'SOLICITUD_CREDENCIAL',(string)$r->id_solicitud,$etapa,'Solicitud de credenciales pendiente',"La solicitud de accesos lleva {$this->duracion($min)} sin ser atendida.",$r->id_inscripcion_externa?:(null),$r->id_registro_marketing?:(null),(int)$r->id_programa,null,'SISTEMAS',$resumen);}
         $this->resolverAusentes('CREDENCIAL_PENDIENTE',$activos,$resumen);return count($rows);
     }
 

@@ -41,6 +41,7 @@ Route::prefix('admin')->middleware(['siao.auth', 'siao.role:ADMIN'])->group(func
 
     Route::get('/credenciales', [CredencialController::class, 'index'])->middleware('siao.permission:credenciales.ver');
     Route::post('/credenciales/{id}/enviar', [CredencialController::class, 'enviar'])->middleware('siao.permission:credenciales.enviar');
+    Route::post('/credenciales/{id}/rechazar', [CredencialController::class, 'rechazar'])->middleware('siao.permission:credenciales.enviar');
 
     Route::get('/reglas', [AdminCentralController::class, 'reglas'])->middleware('siao.permission:reglas.ver');
     Route::put('/reglas', [AdminCentralController::class, 'guardarReglas'])->middleware('siao.permission:reglas.editar');

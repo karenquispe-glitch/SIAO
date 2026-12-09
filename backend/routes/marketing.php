@@ -11,5 +11,6 @@ Route::prefix('marketing')->middleware(['siao.auth','siao.role:MARKETING'])->gro
  Route::get('/registros/{origen}/{id}/documentos',[DocumentoController::class,'index'])->middleware('siao.permission:marketing.documentos.ver');
  Route::post('/registros/{origen}/{id}/documentos/{requisitoId}',[DocumentoController::class,'upload'])->middleware('siao.permission:marketing.documentos.subir');
  Route::post('/registros/{origen}/{id}/enviar-revision',[DocumentoController::class,'enviarRevision'])->middleware('siao.permission:marketing.documentos.enviar_revision');
- Route::post('/inscripciones/{id}/credenciales',[CredencialController::class,'store'])->middleware('siao.permission:credenciales.solicitar');
+ Route::post('/registros/{origen}/{id}/credenciales',[CredencialController::class,'store'])->middleware('siao.permission:credenciales.solicitar');
+ Route::post('/inscripciones/{id}/credenciales',[CredencialController::class,'storeExterna'])->middleware('siao.permission:credenciales.solicitar');
 });

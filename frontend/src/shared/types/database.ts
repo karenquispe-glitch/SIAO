@@ -19,6 +19,8 @@ export interface InscripcionResumen {
   canal?: string;
   estado_vinculacion?: string;
   observacion_inicial?: string;
+  motivo_rechazo_credenciales?: string | null;
+  fecha_rechazo_credenciales?: string | null;
   requisitos_obligatorios?: number;
   validados?: number;
   observados?: number;
@@ -62,15 +64,26 @@ export interface DocumentoDetalle {
 
 export interface SolicitudCredencial {
   id_solicitud: number;
-  id_inscripcion_externa: number;
+  id_inscripcion_externa?: number | null;
+  id_registro_marketing?: number | null;
   estudiante: string;
   programa: string;
   solicitado_por_usuario_externo: number;
   fecha_solicitud: string;
   estado: string;
   atendido_por_usuario_externo?: number;
-  fecha_envio?: string;
+  fecha_envio?: string | null;
+  fecha_rechazo?: string | null;
+  motivo_rechazo?: string | null;
+  origen?: OrigenRegistro;
+  estado_documental?: string;
+  estado_pago?: string;
+  estado_vinculacion?: string;
   observacion?: string;
+  solicitado_por?: string;
+  atendido_por?: string;
+  estado_inscripcion?: string;
+  id_estudiante?: number;
 }
 
 export interface RadarPrograma {

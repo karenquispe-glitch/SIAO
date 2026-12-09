@@ -1,4 +1,5 @@
 import { api } from '../../../shared/services/api';
+import type { OrigenRegistro } from '../../../shared/types/database';
 
-export const solicitarCredenciales = (inscripcionId: number) =>
-  api(`/marketing/inscripciones/${inscripcionId}/credenciales`, { method: 'POST' });
+export const solicitarCredenciales = (origen: OrigenRegistro, id: number) =>
+  api(`/marketing/registros/${origen}/${id}/credenciales`, { method: 'POST' });
